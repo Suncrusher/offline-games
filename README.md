@@ -44,5 +44,7 @@ Das Skript lädt beim ersten Lauf die festgelegten Versionen von AAPT2, Android-
     python3 smoke.py
     python3 test.py
     python3 integration.py
+    python3 test_kings.py
+    python3 test_foundations.py
 
 Optional CHROMIUM auf eine vorhandene Chromium-Binärdatei setzen. smoke.py bedient die reale HTML-Datei per Touch. test.py verwendet zusätzlich eine temporäre instrumentierte Kopie für die zwölf Level. integration.py prüft unter localhost die PWA und spielt offline mit Touch. Für Endzustände kommen gezielt vorbereitete Spielstände zum Einsatz. Kein Android-Gerätetest.

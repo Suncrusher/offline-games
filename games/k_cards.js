@@ -27,19 +27,27 @@
   }
   return true
  }
- function tap(i,j){
+ function tap(i,j,event){
   if(s.end)return
   let a=piles[i]
   if(sel){
-   let [src,pos]=sel,from=piles[src];sel=null
+   // draw() replaces the buttons. Match two clicks on the same card across renders.
+   let [src,pos,first]=sel,from=piles[src];sel=null
+   if(src===i&&pos===j){
+    const elapsed=event.timeStamp-first
+    const exposed=(src===11||src<7&&pos>=s.hidden[src])&&pos===from.length-1
+    if(!exposed||!event.detail||elapsed<0||elapsed>450){draw();return}
+    i=7+suit(from[pos])
+    a=piles[i]
+    if(!valid(from[pos],i,1)){draw();return}
+   }
    if(src!==i&&valid(from[pos],i,from.length-pos)){
     a.push(...from.splice(pos))
     if(src<7&&from.length&&s.hidden[src]===from.length)s.hidden[src]--
     draw();return
    }
-   if(i===src&&j===pos){draw();return}
   }
-  if(j>=0&&a.length)sel=[i,j]
+  if(j>=0&&a.length)sel=[i,j,event.detail?event.timeStamp:NaN]
   draw()
  }
  function deal(){
@@ -56,7 +64,7 @@
   let slot=empty&&i<7
   let label=slot?'Leere Spalte '+(i+1)+' für König':i===11?'Ablage':i>=7?'Fundament '+symbol[i-7]:'Spalte '+(i+1)
   let text=empty?(i===11?'·':i>=7?symbol[i-7]:'K'):name(c)
-  return '<button class="card '+(empty?'blank':red(c)?'red':'')+(picked?' pick':'')+(target?' legal':'')+(slot?' slot':'')+'" aria-label="'+label+' '+text+'" style="margin-top:'+offset+'px" onclick="active.tap('+i+','+j+')">'+text+'</button>'
+  return '<button class="card '+(empty?'blank':red(c)?'red':'')+(picked?' pick':'')+(target?' legal':'')+(slot?' slot':'')+'" aria-label="'+label+' '+text+'" style="margin-top:'+offset+'px" onclick="active.tap('+i+','+j+',event)">'+text+'</button>'
  }
  function draw(){
   let count=s.bases.reduce((a,b)=>a+b.length,0)
@@ -69,7 +77,7 @@
    let offset=j?'margin-top:calc(-1 * clamp(53px,16vw,78px) + '+(j<=s.hidden[i]?12:26)+'px)':''
    return j<s.hidden[i]?'<div class="card back" style="'+offset+'"></div>':card(i,j).replace('margin-top:0px',offset)
   }).join(''))+'</div>').join('')
-  paint(row+'<div class="piles">'+cols+'</div>',s.end||(sel?name(piles[sel[0]][sel[1]])+' gewählt · Ziel antippen':count+' / 52 abgelegt'),'Erste Karte der Folge antippen, dann das Ziel. Freie Spalten sind mit K markiert. Absteigend mit Farbwechsel, König auf freie Spalte. Oben je Farbe ab Ass aufbauen. Links eine Karte ziehen oder Stapel umdrehen.')
+  paint(row+'<div class="piles">'+cols+'</div>',s.end||(sel?name(piles[sel[0]][sel[1]])+' gewählt · Ziel antippen':count+' / 52 abgelegt'),'Doppelklick oder Doppeltipp legt eine freie Karte oben ab. Für andere Züge Karte und Ziel antippen. Absteigend mit Farbwechsel, König auf freie Spalte. Oben je Farbe ab Ass aufbauen. Links eine Karte ziehen oder Stapel umdrehen.')
  }
  return {draw,tap,deal}
  })
