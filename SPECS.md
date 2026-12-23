@@ -9,3 +9,11 @@ shell.html stellt das gemeinsame Menü und Styles bereit. assemble.py fügt game
 - Klondike verwendet cards.state. Doppelklick oder Doppeltipp auf die oberste offene Karte einer Spalte oder der Ablage legt sie bei passender Reihenfolge auf ihr Fundament. Einzelkarten ziehen, Talon beliebig oft durchlaufen. Karte oder sichtbaren oberen Rand einer Folge antippen, dann Ziel wählen. Schwarz und Rot abwechselnd absteigend, freie Spalten nur für Könige. Ablagen nach Farbe von Ass bis König. Die oberste Ablagekarte darf zurück. Der letzte Zug auf die vier vollständigen Fundamente speichert den Sieg und zeigt einmalig einen Kartenfächer. Bei reduzierter Bewegung oder erneutem Öffnen bleibt die Siegesmeldung statisch. Die Prüfung erkennt unmittelbar zuglose Stellungen einschließlich aller Karten im Talon. Sie beurteilt nicht die Lösbarkeit zyklischer Stellungen. Neu startet jederzeit eine neue Partie.
 
 Die vier neuen Spiele sichern jeweils die aktuelle Partie nach Aktionen. In Android speichert Game.java unter levels in SharedPreferences den bisherigen Integer und neue JSON-Strings über den auf die lokale Startseite eingeschränkten Prompt-Handler. Im Browser liegen dieselben Schlüssel in localStorage. Keine externe Synchronisation. PWA-Ressourcen entstehen separat mit pwa.py und sw.js.
+
+## Riffwacht
+
+Das sechste Spiel nutzt reef.done (höchste abgeschlossene Karte, 0 bis 3). Ein Sieg erhöht den Wert sofort. Die laufende Runde bleibt im Arbeitsspeicher. Bei verborgenem Tab pausiert die Welle. Neustart und Rückkehr zur Kartenauswahl beenden sie.
+
+Auf jeder Karte starten sechs Leben und 100 Gold. Gegner folgen dem markierten Weg vom Strudel zum Leuchtturm. Durchbrüche kosten je ein Leben. Nach fünf abgewehrten Wellen ist die Karte gewonnen. Die nächste Welle startet manuell. Gegner bringen 5 bzw. 10 Gold, abgeschlossene Zwischenwellen 20. Acht Bauplätze stehen zur Wahl. Die Harpune feuert rasch, Frost halbiert die Geschwindigkeit für 24 Ticks, der Mörser verursacht Flächenschaden. Maximalstufe 3. Ein Verkauf erstattet abgerundet 75 Prozent des eingesetzten Goldes.
+
+games/l_reef_core.js enthält den deterministischen Simulationskern, games/m_reef.js steuert Eingabe, Zeichnen und Freischaltungen. Einzelheiten zum späteren gemeinsamen Spiel stehen in LAN.md.

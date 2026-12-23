@@ -56,6 +56,18 @@ aside svg{width:96px;margin:auto}
  100%{transform:translate(0,100%) rotate(180deg) scale(.3);opacity:0}
 }
 @media(prefers-reduced-motion:reduce){.victory-fan{display:none}}
+#reefField{position:relative;isolation:isolate}
+#reefField canvas{display:block;width:100%;border-radius:18px;box-shadow:0 5px 18px #0015256e}
+#reefField.dim{opacity:.62}
+#reefField .pad{position:absolute;transform:translate(-50%,-50%);width:11%;aspect-ratio:1;padding:0;background:#103f4eea;border:2px dashed #94e5d7;border-radius:50%;font:bold clamp(18px,5.5vw,29px) system-ui;box-shadow:0 3px 0 #072331}
+#reefField .built{border:2px solid currentColor;background:#102b3e}
+#reefField .chosen{outline:3px solid white;outline-offset:1px}
+#reefField small{position:absolute;right:-4px;bottom:-3px;background:#fff3c0;color:#0a3243;font:700 12px system-ui;border-radius:10px;padding:0 4px}
+#reefInfo{margin-top:13px;color:#b3f6e3;font-size:15px;font-weight:bold}
+#reefActions{align-items:stretch;min-height:74px;font-size:14px}
+#reefActions p{margin:6px auto}
+#reefActions button{padding:6px 0}
+#reefWave{width:100%}
 </style><main></main>
 <script>
 'use strict'

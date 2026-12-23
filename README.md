@@ -1,6 +1,8 @@
-# Spielbucht 2.2
+# Spielbucht 2.3
 
-Fünf lokale Spiele für Android und Browser. Keine externen Inhalte, Konten, Datenbanken oder Werbung. Bedienung und Speicherformat stehen in [SPECS.md](SPECS.md).
+Sechs lokale Spiele für Android und Browser. Keine externen Inhalte, Konten, Datenbanken oder Werbung. Bedienung und Speicherformat stehen in [SPECS.md](SPECS.md).
+
+Riffwacht bietet drei Karten mit je fünf Wellen im Solomodus. Gespeichert werden die freigeschalteten Karten. Die laufende Runde endet beim Verlassen der Karte. [LAN-Entwurf](LAN.md) beschreibt die geplante Erweiterung. Version 2.3 enthält keine Netzwerkfunktion.
 
 ## Browser und PWA
 
@@ -26,13 +28,13 @@ Browserdaten sind an Profil und Origin (Protokoll, Host und Port) gebunden. Vers
 
 ## Android
 
-Android 8 oder höher mit aktuellem WebView. Die signierte APK im Dateimanager öffnen. Beim Wechsel von Version 1, 2.0 oder 2.1 als Update installieren. Die Vorgängerversion nicht deinstallieren, sonst gehen Spielstände verloren.
+Android 8 oder höher mit aktuellem WebView. Die signierte APK im Dateimanager öffnen. Beim Wechsel von Version 1, 2.0, 2.1 oder 2.2 als Update installieren. Die Vorgängerversion nicht deinstallieren, sonst gehen Spielstände verloren.
 
 Build auf Linux x86_64 mit Java 21 inklusive keytool, Python 3, bash, curl, openssl, unzip und zip.
 
     bash build.sh
 
-Das Skript lädt beim ersten Lauf die festgelegten Versionen von AAPT2, Android-API-Stubs, ECJ, dx und apksig von Google und Maven Central nach ../kit. Es erzeugt ../Spielbucht-2.2.apk und prüft die Signatur. Für einen eigenen Build wird dort ein eigener Schlüssel generiert. ../kit/key.p12 und ../kit/password privat sichern, nie einchecken. Ausschließlich der bisherige Schlüssel erlaubt Updates der gelieferten APK. Für neue Releases versionCode erhöhen. Das Buildverfahren ist wiederholbar, Binärdateien sind durch Signatur und Zeitstempel nicht bytegleich.
+Das Skript lädt beim ersten Lauf die festgelegten Versionen von AAPT2, Android-API-Stubs, ECJ, dx und apksig von Google und Maven Central nach ../kit. Es erzeugt ../Spielbucht-2.3.apk und prüft die Signatur. Für einen eigenen Build wird dort ein eigener Schlüssel generiert. ../kit/key.p12 und ../kit/password privat sichern, nie einchecken. Ausschließlich der bisherige Schlüssel erlaubt Updates der gelieferten APK. Für neue Releases versionCode erhöhen. Das Buildverfahren ist wiederholbar, Binärdateien sind durch Signatur und Zeitstempel nicht bytegleich.
 
 ## Tests
 
@@ -47,6 +49,10 @@ Das Skript lädt beim ersten Lauf die festgelegten Versionen von AAPT2, Android-
     python3 integration.py
     python3 test_kings.py
     python3 test_foundations.py
+    python3 test_reef.py
+    node test_reef.cjs
+
+Der separate Kerntest test_reef.cjs benötigt Node.js ab 18, keine zusätzlichen Pakete. test_reef.py prüft die Offline-PWA mit Maus und Touch und beschleunigt längere Wellen über den Bildtakt.
 
 Optional CHROMIUM auf eine vorhandene Chromium-Binärdatei setzen. smoke.py bedient die reale HTML-Datei per Touch. test.py verwendet zusätzlich eine temporäre instrumentierte Kopie für die zwölf Level. integration.py prüft unter 127.0.0.1 die PWA und spielt offline mit Touch. Für Endzustände kommen gezielt vorbereitete Spielstände zum Einsatz. Kein Android-Gerätetest.
 
@@ -61,7 +67,7 @@ Für die normale Installation genügt die signierte APK. Zum Selbstbauen Ubuntu 
     git clone https://github.com/Suncrusher/offline-games.git
     cd offline-games
     bash build.sh
-    sha256sum ../Spielbucht-2.2.apk
+    sha256sum ../Spielbucht-2.3.apk
     explorer.exe ..
 
-Die APK aus dem übergeordneten Ordner auf das Telefon übertragen. Ein eigener Build ohne vorhandenes Schlüsselpaar ist separat signiert. Er kann die gelieferte App nicht aktualisieren. Zum Erhalt der Spielstände die vorhandene Installation und deren Daten behalten. Version 2.2 nutzt Paket de.spielbucht.puzzle und Versionscode 4.
+Die APK aus dem übergeordneten Ordner auf das Telefon übertragen. Ein eigener Build ohne vorhandenes Schlüsselpaar ist separat signiert. Er kann die gelieferte App nicht aktualisieren. Zum Erhalt der Spielstände die vorhandene Installation und deren Daten behalten. Version 2.3 nutzt Paket de.spielbucht.puzzle und Versionscode 5.
