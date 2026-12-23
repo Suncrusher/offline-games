@@ -44,7 +44,7 @@
    if(src!==i&&valid(from[pos],i,from.length-pos)){
     a.push(...from.splice(pos))
     if(src<7&&from.length&&s.hidden[src]===from.length)s.hidden[src]--
-    draw();return
+    draw(i>=7&&s.bases.every(b=>b.length===13));return
    }
   }
   if(j>=0&&a.length)sel=[i,j,event.detail?event.timeStamp:NaN]
@@ -66,7 +66,23 @@
   let text=empty?(i===11?'·':i>=7?symbol[i-7]:'K'):name(c)
   return '<button class="card '+(empty?'blank':red(c)?'red':'')+(picked?' pick':'')+(target?' legal':'')+(slot?' slot':'')+'" aria-label="'+label+' '+text+'" style="margin-top:'+offset+'px" onclick="active.tap('+i+','+j+',event)">'+text+'</button>'
  }
- function draw(){
+ function finish(celebrate){
+  const panel=document.createElement('div')
+  panel.className='victory'
+  panel.innerHTML='<strong>✦ SOLITAIRE ✦</strong><h2>Alle 52 Karten abgelegt!</h2><div class="bar"><button class="hot" onclick="active.reset()">Nochmal spielen</button><button onclick="home()">Zur Sammlung</button></div>'
+  root.querySelector('.note').after(panel)
+  if(!celebrate||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  const fan=document.createElement('div')
+  fan.className='victory-fan'
+  fan.setAttribute('aria-hidden','true')
+  fan.innerHTML=range(9).map(i=>{
+   const n=i-4, c=[9,23,37,51,0,25,11,36,48][i]
+   return '<span class="card '+(red(c)?'red':'')+'" style="--spread:'+n*66+'%;--rise:'+(-68+n*n*3)+'%;--tilt:'+n*10+'deg;animation-delay:'+i*85+'ms">'+name(c)+'</span>'
+  }).join('')
+  panel.append(fan)
+  fan.lastElementChild.onanimationend=()=>fan.remove()
+ }
+ function draw(celebrate=false){
   let count=s.bases.reduce((a,b)=>a+b.length,0)
   // Recompute legacy saves where a legal king move was marked as blocked.
   delete s.end
@@ -78,6 +94,7 @@
    return j<s.hidden[i]?'<div class="card back" style="'+offset+'"></div>':card(i,j).replace('margin-top:0px',offset)
   }).join(''))+'</div>').join('')
   paint(row+'<div class="piles">'+cols+'</div>',s.end||(sel?name(piles[sel[0]][sel[1]])+' gewählt · Ziel antippen':count+' / 52 abgelegt'),'Doppelklick oder Doppeltipp legt eine freie Karte oben ab. Für andere Züge Karte und Ziel antippen. Absteigend mit Farbwechsel, König auf freie Spalte. Oben je Farbe ab Ass aufbauen. Links eine Karte ziehen oder Stapel umdrehen.')
+  if(count===52)finish(celebrate)
  }
  return {draw,tap,deal}
  })

@@ -99,12 +99,37 @@ def check(browser, url, touch):
     hit(column(0))
     assert saved() == manual and not p.locator('.pick').count()
 
-    load(game(waste=[51], bases=[list(range(i*13, min(51, i*13+13))) for i in range(4)]))
+    final = game(waste=[51], bases=[list(range(i*13, min(51, i*13+13))) for i in range(4)])
+    load(final)
+    fan = p.locator('.victory-fan')
+    assert not fan.count() and not p.locator('.victory').count()
     double(waste)
     assert saved()['end'] == 'Gewonnen!' and saved()['bases'][3][-1] == 51
+    assert fan.locator('.card').count() == 9
+    assert fan.evaluate('e=>e.getAnimations({subtree:true}).length') == 9
+    assert p.locator('.victory').is_visible()
+    fan.wait_for(state='detached')
     p.reload()
     hit(p.locator('#cards'))
     assert p.locator('.note').inner_text() == 'Gewonnen!'
+    assert not fan.count() and p.locator('.victory').is_visible()
+    hit(p.get_by_text('Zur Sammlung'))
+    hit(p.locator('#cards'))
+    assert not fan.count()
+    hit(p.get_by_text('Nochmal spielen'))
+    assert not saved().get('end') and not p.locator('.victory').count()
+    # Manual win, leave while the cards are in flight.
+    load(final)
+    hit(waste)
+    hit(row.nth(5))
+    assert fan.count() == 1
+    hit(p.get_by_text('Zur Sammlung'))
+    assert saved()['end'] == 'Gewonnen!' and not fan.count()
+    p.emulate_media(reduced_motion='reduce')
+    load(final)
+    double(waste)
+    assert saved()['end'] == 'Gewonnen!' and not fan.count()
+    assert p.get_by_text('Nochmal spielen').is_visible()
     assert not errors, errors
     print('touch' if touch else 'mouse', 'offline foundation tests OK', flush=True)
     context.close()

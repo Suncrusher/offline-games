@@ -40,6 +40,20 @@ aside svg{width:96px;margin:auto}
 .card.slot{color:#b2e6f2;border:2px dashed #79aebd;background:#103648}
 .card.legal{outline:3px solid #73f4c3;outline-offset:-3px;box-shadow:0 0 8px #42efb580}
 .card.slot.legal{background:#226356;color:white;border:0}
+ .victory{position:relative;background:linear-gradient(130deg,#216473,#123648);border:1px solid #71ebc0;border-radius:18px;padding:14px 9px 3px}
+.victory h2{font:italic 24px Georgia;margin:8px 0;color:#fff0bd}
+.victory .bar{position:relative;z-index:2}
+.victory-fan{pointer-events:none;position:absolute;left:0;right:0;top:calc(100% + 60px);z-index:1}
+.victory-fan .card{position:absolute;width:13%;left:43.5%;top:0;align-items:center;height:auto;aspect-ratio:5/7;box-shadow:0 3px 9px #00192355;animation:fan-dance 2.15s ease-in-out both;transform-origin:50% 100%}
+@keyframes fan-dance{
+ 0%{transform:translateY(95%) scale(.35) rotate(-45deg);opacity:0}
+ 16%{opacity:1}
+ 40%{transform:translate(var(--spread),var(--rise)) rotate(var(--tilt))}
+ 58%{transform:translate(var(--spread),calc(var(--rise) + 18%)) rotate(var(--tilt))}
+ 72%{transform:translate(var(--spread),var(--rise)) rotate(var(--tilt));opacity:1}
+ 100%{transform:translate(0,100%) rotate(180deg) scale(.3);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){.victory-fan{display:none}}
 </style><main></main>
 <script>
 'use strict'
