@@ -6,3 +6,6 @@ kit/
 *.class
 __pycache__/
 dist/
+.dev.vars*
+.env*
+node_modules/

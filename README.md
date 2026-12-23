@@ -20,7 +20,7 @@ Unter Windows in PowerShell im Projektordner mit Python 3.10 oder neuer (alterna
 
 Im Browser auf demselben Rechner http://127.0.0.1:8000/offline-games/ öffnen. Für vorhandene Spielstände den bisherigen Hostnamen und Port beibehalten. Die Skripte verwenden UTF-8 unabhängig von der Windows-Codepage. Server mit Strg+C beenden.
 
-Die einzelne Datei assets/index.html kann direkt geöffnet werden. Bei file-URLs ist die Speicherung browserabhängig. Für die installierbare PWA http://127.0.0.1:8000/offline-games/ im Browser desselben Geräts aufrufen. Beim fertigen PWA-ZIP stattdessen im entpackten Ordner mit dem Unterordner offline-games den Server ohne --directory dist starten. Für das Handy den kompletten Inhalt von dist/offline-games/ auf einem autorisierten HTTPS-Host unter einem festen Pfad bereitstellen. Eine HTTP-LAN-Adresse des Rechners reicht für die PWA auf dem Telefon nicht aus. GitHub Pages wäre nach separater Freigabe eine Option. Es wurde keine Website veröffentlicht.
+Die einzelne Datei assets/index.html kann direkt geöffnet werden. Bei file-URLs ist die Speicherung browserabhängig. Für die installierbare PWA http://127.0.0.1:8000/offline-games/ im Browser desselben Geräts aufrufen. Beim fertigen PWA-ZIP stattdessen im entpackten Ordner mit dem Unterordner offline-games den Server ohne --directory dist starten. Für das Handy den kompletten Inhalt von dist/offline-games/ auf einem autorisierten HTTPS-Host unter einem festen Pfad bereitstellen. Eine HTTP-LAN-Adresse des Rechners reicht für die PWA auf dem Telefon nicht aus. Für GitHub Pages siehe unten.
 
 Beim ersten Besuch online bleiben, bis der Service Worker alle vier Dateien geladen hat. Im kompatiblen Browser im Menü die App installieren oder zum Startbildschirm hinzufügen. Danach lässt sich die Sammlung offline starten. Bei Updates alle Dateien am selben Ort ersetzen. Nach einem Online-Aufruf alle alten Tabs und App-Fenster schließen und neu öffnen. Der Cache erhält bei Inhaltsänderungen eine neue Version. Nur veraltete Spielbucht-Caches desselben Pfads werden entfernt.
 
@@ -71,3 +71,17 @@ Für die normale Installation genügt die signierte APK. Zum Selbstbauen Ubuntu 
     explorer.exe ..
 
 Die APK aus dem übergeordneten Ordner auf das Telefon übertragen. Ein eigener Build ohne vorhandenes Schlüsselpaar ist separat signiert. Er kann die gelieferte App nicht aktualisieren. Zum Erhalt der Spielstände die vorhandene Installation und deren Daten behalten. Version 2.3 nutzt Paket de.spielbucht.puzzle und Versionscode 5.
+
+## GitHub Pages
+
+In Settings → Pages → Build and deployment als Source **GitHub Actions** wählen. Unter Actions → Spielbucht Pages → Run workflow den Branch main wählen. Weitere Pushes auf main starten den Workflow automatisch. Erst nach erfolgreichem Deployment die Adresse aus der Umgebung github-pages öffnen. Bei der Standardadresse liegt die App im Unterpfad /offline-games/. Die PWA benötigt beim ersten Besuch eine Verbindung.
+
+Der Build verwendet Python 3 und braucht nur Lesezugriff auf die Inhalte. Der separate Deploy-Job erhält pages: write und id-token: write. Es sind keine eigenen Secrets nötig. Das Artefakt enthält ausschließlich den Inhalt von dist/offline-games mit fünf geprüften Dateien. Der Android-Build läuft separat. Bei einem Wechsel von lokaler Adresse zu GitHub Pages bleiben die bisherigen Spielstände im ursprünglichen Browser-Ursprung.
+
+    python3 assemble.py
+    python3 pwa.py
+    python3 check_pages.py
+
+Optionaler lokaler HTTPS-Test mit Playwright und eigenem Testzertifikat für die Loopback-Adresse (Dateien außerhalb des Repositories aufbewahren):
+
+    python3 test_pages.py /pfad/loopback.crt /pfad/loopback.key

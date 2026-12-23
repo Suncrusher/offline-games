@@ -1,0 +1,45 @@
+name: Spielbucht Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: spielbucht-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build and check PWA
+        run: |
+          python3 assemble.py
+          python3 pwa.py
+          python3 check_pages.py
+      - uses: actions/upload-pages-artifact@v4
+        if: github.event.repository.private == false
+        with:
+          path: dist/offline-games
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event.repository.private == false
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy static assets
+        id: deployment
+        uses: actions/deploy-pages@v4
