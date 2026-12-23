@@ -1,0 +1,41 @@
+name: Spielbucht Release
+on:
+  push:
+    branches: [main]
+    paths: ['docs/releases/2.5.md']
+  workflow_dispatch:
+
+permissions: {}
+jobs:
+  publish:
+    if: github.repository == 'Suncrusher/offline-games' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check locally signed installer and publish v2.5
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BLOB: a8880a9325ac0772bc2644e0ebaae422f63c2646792eefe70291353f2266762b
+          SHA256: 1663cc0c367f0cf1f9aaede206e8bc7a1fc75072730863e0253c08c820ccc6b5
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=Spielbucht-2.5.apk
+          gh api "repos/$GITHUB_REPOSITORY/git/blobs/$BLOB" --jq .content | base64 --decode > "$apk"
+          echo "$SHA256  $apk" > SHA256SUMS
+          sha256sum --check SHA256SUMS
+          sdk=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$sdk" verify --print-certs "$apk" > "$RUNNER_TEMP/certs"
+          grep -Fix 'Signer #1 certificate SHA-256 digest: 7493557d6cddde51fd973fb4b947fe6fd7d4783e9fe63e1a041b835ce91717e1' "$RUNNER_TEMP/certs"
+          "$(dirname "$sdk")/aapt" dump badging "$apk" > "$RUNNER_TEMP/package"
+          grep -F "package: name='de.spielbucht.puzzle' versionCode='7' versionName='2.5'" "$RUNNER_TEMP/package"
+          python3 assemble.py
+          unzip -p "$apk" assets/index.html | cmp - assets/index.html
+          node tests/simulation/test_reef.cjs
+          gh release create v2.5 "$apk" SHA256SUMS --target "$GITHUB_SHA" --title 'Spielbucht 2.5 – Acht Karten für Riffwacht' --notes-file docs/releases/2.5.md
+          gh release download v2.5 --pattern "$apk" --dir "$RUNNER_TEMP"
+          cmp "$apk" "$RUNNER_TEMP/$apk"
