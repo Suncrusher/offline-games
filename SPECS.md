@@ -1,0 +1,11 @@
+# Spielregeln und Architektur
+
+shell.html stellt das gemeinsame Menü und Styles bereit. assemble.py fügt games/*.js in Dateinamenreihenfolge zusammen. Neue Module kapseln Zustand, Aktionen, Zeichenfunktion und Regeln. moduleGame in 00common.js registriert eine Spielkarte mit ID, Titel, Untertitel und Symbol. init erzeugt JSON-Daten, logic liefert draw und Aktionen. paint speichert und aktualisiert die Ansicht. home kehrt zur Auswahl zurück.
+
+- Gezeiten verwendet weiterhin gezeiten.done als Zahl von 0 bis 12. Nachbarfelder antippen oder wischen. Nur Tauschaktionen mit einer Reihe kosten einen Zug. Kaskaden zählen mit. Ziel vor Ablauf der Züge erreichen. Nur abgeschlossene Level bleiben erhalten.
+- Block-Puzzle verwendet blocks.state. Form und linken oberen Zielstein antippen. Volle Zeilen und Spalten werden gleichzeitig gezählt und entfernt. Zehn Linien gewinnen. Passt keine angebotene Form, endet die Runde.
+- 2048 verwendet merge.state. Pfeile oder Wischgesten verschieben alle Zahlen. Je Zug verschmilzt ein Stein höchstens einmal. Nur nach Veränderung kommt ein Stein hinzu. Ziel ist 2048. Ohne legale Bewegung endet die Partie.
+- Sudoku verwendet sudoku.state. Zahlen und Zeilen bzw. Spalten innerhalb zulässiger Gruppen werden aus einer festen Vorlage permutiert. Falsche Eingaben lassen sich unbegrenzt korrigieren. Alle 81 richtigen Felder lösen das Rätsel.
+- Klondike verwendet cards.state. Einzelkarten ziehen, Talon beliebig oft durchlaufen. Karte oder sichtbaren oberen Rand einer Folge antippen, dann Ziel wählen. Schwarz und Rot abwechselnd absteigend, freie Spalten nur für Könige. Ablagen nach Farbe von Ass bis König. Die oberste Ablagekarte darf zurück. Alle 52 Karten abgelegt gewinnen. Die Prüfung erkennt unmittelbar zuglose Stellungen einschließlich aller Karten im Talon. Sie beurteilt nicht die Lösbarkeit zyklischer Stellungen. Neu startet jederzeit eine neue Partie.
+
+Die vier neuen Spiele sichern jeweils die aktuelle Partie nach Aktionen. In Android speichert Game.java unter levels in SharedPreferences den bisherigen Integer und neue JSON-Strings über den auf die lokale Startseite eingeschränkten Prompt-Handler. Im Browser liegen dieselben Schlüssel in localStorage. Keine externe Synchronisation. PWA-Ressourcen entstehen separat mit pwa.py und sw.js.

@@ -1,5 +1,6 @@
 #!/bin/bash
 set -eu
+project="$PWD"
 python3 assemble.py
 mkdir -p ../kit
 cd ../kit
@@ -8,7 +9,7 @@ g=https://dl.google.com/dl/android/maven2/com/android/tools/build
 for p in $m/com/google/android/android/4.1.1.4/android-4.1.1.4.jar $m/org/eclipse/jdt/ecj/3.33.0/ecj-3.33.0.jar $m/com/jakewharton/android/repackaged/dalvik-dx/9.0.0_r3/dalvik-dx-9.0.0_r3.jar $g/aapt2/8.2.2-10154469/aapt2-8.2.2-10154469-linux.jar $g/apksig/8.2.2/apksig-8.2.2.jar; do test -s "${p##*/}" || curl -fsSLO "$p"; done
 unzip -oq aapt2*.jar aapt2
 chmod +x aapt2
-src=../Spielbucht
+src="$project"
 ./aapt2 link -I android*.jar --manifest $src/AndroidManifest.xml -A $src/assets -o game.zip
 java -jar ecj*.jar -8 -proc:none -cp android-4.1.1.4.jar -d classes $src/Game.java
 java -cp 'dalvik-dx-9.0.0_r3.jar' com.android.dx.command.Main --dex --output=classes.dex classes
