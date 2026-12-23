@@ -5,3 +5,4 @@ password
 kit/
 *.class
 __pycache__/
+dist/
