@@ -1,0 +1,7 @@
+assets/index.html
+*.apk
+*.p12
+password
+kit/
+*.class
+__pycache__/
