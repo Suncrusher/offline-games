@@ -1,0 +1,23 @@
+# Riffwacht im lokalen Netz – Entwurf
+
+Version 2.3 ist ein reines Solospiel. Sie öffnet keine Ports, sucht keine Geräte und bietet keine Lobby. Die folgende Erweiterung ist geplant. Für den Solomodus bleiben Netzwerk und Konto entbehrlich.
+
+## Spielzustand und Reihenfolge
+
+Das Modul games/l_reef_core.js arbeitet ohne Uhr, DOM, Netzwerk oder Zufall. Ein Tick entspricht 50 ms. Die Position ist die ganzzahlige Wegstrecke in Hundertstel Feldern. Versionsnummer, Kartenindex, Geld, Leben, Welle, Spawn-Zähler, Restwartezeit, Türme, Einheiten, Abklingzeiten und ID-Zähler gehören zum JSON-Zustand. IDs steigen innerhalb einer Partie und werden nach Verkauf oder Tod nie wiederverwendet. Vor einer neuen Karte vergibt der spätere Host eine neue Sitzungs-ID. Effekte sind flüchtige Rückgaben von step und gehören nicht in den Snapshot.
+
+Der Host besitzt den verbindlichen Zustand. Beide Personen dürfen aus demselben Vorrat bauen, verbessern und verkaufen. Ein Client schickt z. B. {"session":"…","player":2,"request":17,"op":"build","pad":3,"kind":1}. Er sendet keine Preise, Schäden oder Spielstände. Andere Aktionen sind upgrade und sell mit Turm-ID sowie wave, pause und resume. Im Mehrspielermodus bestätigen beide den Wellenstart, die Fortsetzung und einen Neustart. Jeder kann pausieren.
+
+Der Host prüft Sitzung und authentifizierten Absender, Typen, Grenzen und fortlaufende Anfragenummer pro Spieler. Doppelte Anfragen bekommen die vorige Antwort. Für den nächsten offenen Tick ordnet er Nachrichten nach Eingangsnummer, bei Gleichstand nach Spieler-ID. Auch eigene Eingaben laufen durch diese Warteschlange. Er ergänzt tick und seq (letzte akzeptierte Nummer plus eins), ruft command in Reihenfolge auf und sendet akzeptierte Befehle an beide. Bei gleichem Bauplatz oder zu wenig Restgeld gewinnt der erste gültige Befehl. Ablehnung verbraucht weder Geld noch seq. Erst danach läuft step. In Bauphase und Pause bleibt der Tick stehen, die Befehlsverarbeitung läuft weiter. Türme feuern in ID-Reihenfolge, Gleichstand beim Zielfortschritt entscheidet die frühere Gegner-ID.
+
+## Beitritt und Unterbrechungen
+
+1. Eine Person startet ausdrücklich eine private Lobby für zwei Geräte und wählt eine Karte. Der Host zeigt einen nur kurz gültigen QR-Code mit lokaler Adresse, Sitzung und einmaligem Kopplungsgeheimnis. Alternativ manuelle Adresse und bestätigter Kopplungscode. Lokale Dienstsuche ist optional. Beide Geräte prüfen Regelversion und Kartenstand vor Spielbeginn.
+2. Der Host bestätigt den Gast, übermittelt vollständigen Zustand, Tick und seq. Ab dann folgen bestätigte Aktionen, Taktmeldungen und alle zwei Sekunden ein vollständiger Snapshot. Clients spielen bestätigte Ticks nach. Bei Lücken halten sie an und fordern einen neuen Snapshot an. Nie fremdes HTML oder Skripte übernehmen.
+3. Nach drei Sekunden ohne Lebenszeichen pausiert der Host. Für 60 Sekunden ist Wiederbeitritt mit dem vereinbarten Sitzungstoken möglich. Danach kann der Host allein fortfahren oder abbrechen. Bei Ausfall des Hosts stoppt der Gast und wartet auf Wiederverbindung. Kein automatischer Hostwechsel. Erst eine bestätigte Siegmeldung erhöht lokal den höchsten Kartenfortschritt. Alte Solospielstände bleiben getrennt.
+
+## Plattformen und Grenzen
+
+- Android nativ kann später einen lokalen Dienst im Vordergrund betreiben, z. B. TLS-WebSocket mit per QR-Code bestätigtem Zertifikat und Android NSD. Dafür sind eine neue Netzwerkberechtigung und abhängig von Android-Version und Suchverfahren weitere lokale Freigaben einzuplanen. Nur an die gewählte WLAN-Schnittstelle binden. Bei Netzwechsel, App-Hintergrund oder Lobbyende pausieren bzw. Listener schließen. Keine Portweiterleitung oder Cloud-Vermittlung.
+- Die PWA kann keinen beliebigen TCP-Listener öffnen. Eine Option für zwei Browser ist WebRTC DataChannel mit manuellem Austausch von Angebot und Antwort per QR-Code und lokalen ICE-Kandidaten ohne externe STUN- oder TURN-Dienste. Der logische Host bleibt eine der beiden PWAs. Alternativ kann die PWA als Client eines lokal vertrauenswürdigen WSS-Dienstes dienen. Browserregeln für sichere Kontexte, lokale Netzfreigaben, Zertifikate und die aktuelle CSP müssen dann gezielt berücksichtigt werden. Ein selbstsignierter Server ist im Browser nicht automatisch vertrauenswürdig.
+- Gemeinsames WLAN garantiert keine Erreichbarkeit. Gastnetz-Isolation, Firewall oder Hintergrunddrosselung können die Verbindung verhindern. Keine automatische Ausweichverbindung ins Internet. Nur bekannte Nachrichtentypen, begrenzte Nachrichtengröße und Frequenz, keine dauerhafte Speicherung von Adressen oder Sitzungstokens. Vor Freigabe mit zwei realen Geräten, Paketverlust, konkurrierenden Befehlen, Wiederbeitritt und gesperrtem Internet testen.
