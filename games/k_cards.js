@@ -21,7 +21,6 @@
     if(i===d)continue
     let a=piles[i]
     for(let j=i<7?s.hidden[i]:a.length-1;j>=0&&j<a.length;j++){
-     if(!j&&i<7&&!piles[d].length&&d<7)continue
      if(valid(a[j],d,a.length-j))return false
     }
    }
@@ -53,11 +52,16 @@
  function card(i,j,offset=0){
   let c=piles[i][j],empty=c===undefined
   let picked=sel&&sel[0]===i&&j>=sel[1]
+  let target=sel&&sel[0]!==i&&j===piles[i].length-1&&valid(piles[sel[0]][sel[1]],i,piles[sel[0]].length-sel[1])
+  let slot=empty&&i<7
+  let label=slot?'Leere Spalte '+(i+1)+' für König':i===11?'Ablage':i>=7?'Fundament '+symbol[i-7]:'Spalte '+(i+1)
   let text=empty?(i===11?'·':i>=7?symbol[i-7]:'K'):name(c)
-  return '<button class="card '+(empty?'blank':red(c)?'red':'')+(picked?' pick':'')+'" style="margin-top:'+offset+'px" onclick="active.tap('+i+','+j+')">'+text+'</button>'
+  return '<button class="card '+(empty?'blank':red(c)?'red':'')+(picked?' pick':'')+(target?' legal':'')+(slot?' slot':'')+'" aria-label="'+label+' '+text+'" style="margin-top:'+offset+'px" onclick="active.tap('+i+','+j+')">'+text+'</button>'
  }
  function draw(){
   let count=s.bases.reduce((a,b)=>a+b.length,0)
+  // Recompute legacy saves where a legal king move was marked as blocked.
+  delete s.end
   if(count===52)s.end='Gewonnen!'
   else if(stuck())s.end='Keine Züge mehr'
   let row='<div class="piles"><button class="card back" onclick="active.deal()">'+(s.deck.length||'↻')+'</button>'+card(11,s.waste.length-1)+'<div></div>'+range(4).map(i=>card(i+7,s.bases[i].length-1)).join('')+'</div>'
@@ -65,7 +69,7 @@
    let offset=j?'margin-top:calc(-1 * clamp(53px,16vw,78px) + '+(j<=s.hidden[i]?12:26)+'px)':''
    return j<s.hidden[i]?'<div class="card back" style="'+offset+'"></div>':card(i,j).replace('margin-top:0px',offset)
   }).join(''))+'</div>').join('')
-  paint(row+'<div class="piles">'+cols+'</div>',s.end||count+' / 52 abgelegt','Karte oder Folge antippen, dann Ziel wählen. Absteigend mit Farbwechsel, König auf freie Spalte. Oben je Farbe ab Ass aufbauen. Links eine Karte ziehen oder Stapel umdrehen.')
+  paint(row+'<div class="piles">'+cols+'</div>',s.end||(sel?name(piles[sel[0]][sel[1]])+' gewählt · Ziel antippen':count+' / 52 abgelegt'),'Erste Karte der Folge antippen, dann das Ziel. Freie Spalten sind mit K markiert. Absteigend mit Farbwechsel, König auf freie Spalte. Oben je Farbe ab Ass aufbauen. Links eine Karte ziehen oder Stapel umdrehen.')
  }
  return {draw,tap,deal}
  })
