@@ -129,7 +129,7 @@ def check(b,url,touch,width):
     ctx.close()
 
 if __name__=='__main__':
-    handler=partial(SimpleHTTPRequestHandler,directory=Path(__file__).resolve().parent/'dist')
+    handler=partial(SimpleHTTPRequestHandler,directory=Path(__file__).resolve().parents[2]/'dist')
     with ThreadingHTTPServer(('127.0.0.1',0),handler) as server,sync_playwright() as t:
         Thread(target=server.serve_forever,daemon=True).start()
         browser=t.chromium.launch(executable_path=os.getenv('CHROMIUM'),args=['--no-sandbox'])

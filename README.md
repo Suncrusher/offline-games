@@ -1,8 +1,10 @@
-# Spielbucht 2.4
+# Spielbucht 2.5
 
-Sechs lokale Spiele für Android und Browser. Keine externen Inhalte, Konten, Datenbanken oder Werbung. Bedienung und Speicherformat stehen in [SPECS.md](SPECS.md).
+[Im Browser spielen](https://suncrusher.github.io/offline-games/) · [Android-Releases](https://github.com/Suncrusher/offline-games/releases)
 
-Riffwacht bietet acht Karten mit 10 bis 25 Wellen, sechs Turmtypen und einem Schlussgegner. Lupe und doppeltes Tempo erleichtern lange Runden. Pause, Kartenmenü und Wellenende sichern die aktuelle Runde. „Fortsetzen“ lädt sie. Der Start einer anderen Karte ersetzt den Zwischenstand. Kartenfreischaltungen bleiben erhalten. [LAN-Entwurf](LAN.md) beschreibt die geplante Erweiterung. Der Solomodus benötigt kein Netzwerk.
+Sechs lokale Spiele für Android und Browser. Keine externen Inhalte, Konten, Datenbanken oder Werbung. Bedienung und Speicherformat stehen in [SPECS.md](docs/SPECS.md).
+
+Riffwacht bietet acht Karten mit 10 bis 25 Wellen, sechs Turmtypen und einem Schlussgegner. Lupe und doppeltes Tempo erleichtern lange Runden. Pause, Kartenmenü und Wellenende sichern die aktuelle Runde. „Fortsetzen“ lädt sie. Der Start einer anderen Karte ersetzt den Zwischenstand. Kartenfreischaltungen bleiben erhalten. [LAN-Entwurf](docs/LAN.md) beschreibt die geplante Erweiterung. Der Solomodus benötigt kein Netzwerk.
 
 ## Browser und PWA
 
@@ -26,6 +28,15 @@ Beim ersten Besuch online bleiben, bis der Service Worker alle vier Dateien gela
 
 Browserdaten sind an Profil und Origin (Protokoll, Host und Port) gebunden. Verschiedene Pfade derselben Origin teilen localStorage. Löschen der Websitedaten, privater Modus oder Speicherbereinigung können Spielstände entfernen. Kein Transfer zwischen APK und Browser.
 
+## Projektstruktur
+
+- `src/` enthält das Menü, Styles, den Service Worker, gemeinsame Funktionen in `shared/` und sechs Module in `games/`.
+- `tools/` bündelt die Build-Skripte. Die Einstiegspunkte im Projektstamm bleiben stabil.
+- `android/` enthält WebView, Manifest, APK-Build und Signaturprüfung.
+- `tests/` trennt Browser, Integration und deterministische Simulation.
+- `docs/` erklärt Spielregeln, Erweiterungen und den LAN-Entwurf.
+- `.github/workflows/` prüft den Build und veröffentlicht ausschließlich `dist/offline-games/` auf Pages.
+
 ## Android
 
 Android 8 oder höher mit aktuellem WebView. Die signierte APK im Dateimanager öffnen. Beim Wechsel von Version 1 bis 2.3 als Update installieren. Die Vorgängerversion nicht deinstallieren, sonst gehen Spielstände verloren.
@@ -34,7 +45,7 @@ Build auf Linux x86_64 mit Java 21 inklusive keytool, Python 3, bash, curl, open
 
     bash build.sh
 
-Das Skript lädt beim ersten Lauf die festgelegten Versionen von AAPT2, Android-API-Stubs, ECJ, dx und apksig von Google und Maven Central nach ../kit. Es erzeugt ../Spielbucht-2.4.apk und prüft die Signatur. Für einen eigenen Build wird dort ein eigener Schlüssel generiert. ../kit/key.p12 und ../kit/password privat sichern, nie einchecken. Ausschließlich der bisherige Schlüssel erlaubt Updates der gelieferten APK. Für neue Releases versionCode erhöhen. Das Buildverfahren ist wiederholbar, Binärdateien sind durch Signatur und Zeitstempel nicht bytegleich.
+Das Skript lädt beim ersten Lauf die festgelegten Versionen von AAPT2, Android-API-Stubs, ECJ, dx und apksig von Google und Maven Central nach ../kit. Es erzeugt ../Spielbucht-2.5.apk und prüft die Signatur. Für einen eigenen Build wird dort ein eigener Schlüssel generiert. ../kit/key.p12 und ../kit/password privat sichern, nie einchecken. Ausschließlich der bisherige Schlüssel erlaubt Updates der gelieferten APK. Für neue Releases versionCode erhöhen. Das Buildverfahren ist wiederholbar, Binärdateien sind durch Signatur und Zeitstempel nicht bytegleich.
 
 ## Tests
 
@@ -42,15 +53,16 @@ Das Skript lädt beim ersten Lauf die festgelegten Versionen von AAPT2, Android-
     python3 -m playwright install chromium
     python3 assemble.py
     python3 pwa.py
-    python3 test_encoding.py
-    python3 test_waves.py
-    python3 smoke.py
-    python3 test.py
-    python3 integration.py
-    python3 test_kings.py
-    python3 test_foundations.py
-    python3 test_reef.py
-    node test_reef.cjs
+    python3 tests/integration/test_encoding.py
+    python3 tests/browser/test_waves.py
+    python3 tests/browser/test_blocks.py
+    python3 tests/browser/smoke.py
+    python3 tests/browser/test.py
+    python3 tests/integration/integration.py
+    python3 tests/browser/test_kings.py
+    python3 tests/browser/test_foundations.py
+    python3 tests/browser/test_reef.py
+    node tests/simulation/test_reef.cjs
 
 Der separate Kerntest test_reef.cjs benötigt Node.js ab 18, keine zusätzlichen Pakete. test_reef.py prüft die Offline-PWA mit Maus und Touch und beschleunigt längere Wellen über den Bildtakt.
 
@@ -67,10 +79,10 @@ Für die normale Installation genügt die signierte APK. Zum Selbstbauen Ubuntu 
     git clone https://github.com/Suncrusher/offline-games.git
     cd offline-games
     bash build.sh
-    sha256sum ../Spielbucht-2.4.apk
+    sha256sum ../Spielbucht-2.5.apk
     explorer.exe ..
 
-Die APK aus dem übergeordneten Ordner auf das Telefon übertragen. Ein eigener Build ohne vorhandenes Schlüsselpaar ist separat signiert. Er kann die gelieferte App nicht aktualisieren. Zum Erhalt der Spielstände die vorhandene Installation und deren Daten behalten. Version 2.4 nutzt Paket de.spielbucht.puzzle und Versionscode 6.
+Die APK aus dem übergeordneten Ordner auf das Telefon übertragen. Ein eigener Build ohne vorhandenes Schlüsselpaar ist separat signiert. Er kann die gelieferte App nicht aktualisieren. Zum Erhalt der Spielstände die vorhandene Installation und deren Daten behalten. Version 2.5 nutzt Paket de.spielbucht.puzzle und Versionscode 7.
 
 ## GitHub Pages
 
@@ -80,12 +92,12 @@ Der Build verwendet Python 3 und braucht nur Lesezugriff auf die Inhalte. Der se
 
     python3 assemble.py
     python3 pwa.py
-    python3 check_pages.py
+    python3 tools/check_pages.py
 
 Optionaler lokaler HTTPS-Test mit Playwright und eigenem Testzertifikat für die Loopback-Adresse (Dateien außerhalb des Repositories aufbewahren):
 
-    python3 test_pages.py /pfad/loopback.crt /pfad/loopback.key
+    python3 tests/integration/test_pages.py /pfad/loopback.crt /pfad/loopback.key
 
 ## App-Icon
 
-Der editierbare Generator app_icons.py zeichnet die vier Spielsteine in Python ohne zusätzliche Pakete. pwa.py erzeugt PNGs für Browser, Apple und die maskierbare PWA. build.sh erzeugt Android-Ressourcen in fünf Dichten und ein adaptives Icon mit getrennten Ebenen. Die generierten Bilder gehören in die Build-Ausgabe.
+Der editierbare Generator tools/app_icons.py zeichnet die vier Spielsteine in Python ohne zusätzliche Pakete. pwa.py erzeugt PNGs für Browser, Apple und die maskierbare PWA. build.sh erzeugt Android-Ressourcen in fünf Dichten und ein adaptives Icon mit getrennten Ebenen. Die generierten Bilder gehören in die Build-Ausgabe.

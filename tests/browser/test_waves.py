@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from playwright.sync_api import sync_playwright
 
-PAGE = Path(__file__).resolve().parent / 'assets/index.html'
+PAGE = Path(__file__).resolve().parents[2] / 'assets/index.html'
 # Independent reference boards, including the PRNG state after refills.
 CASES = [
     (1,0,7,[], '0032210334124002301023244203234313133114333034123',1646035001),

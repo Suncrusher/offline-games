@@ -1,0 +1,20 @@
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MODULES = [
+    'src/shared/common.js',
+    'src/games/gezeiten/index.js',
+    'src/games/blocks/index.js',
+    'src/games/merge/index.js',
+    'src/games/sudoku/index.js',
+    'src/games/solitaire/index.js',
+    'src/games/reef/core.js',
+    'src/games/reef/index.js',
+]
+files = [ROOT / name for name in MODULES]
+shell = (ROOT / 'src/shell.html').read_text(encoding='utf-8')
+shell = shell.replace('/*STYLES*/', (ROOT / 'src/styles.css').read_text(encoding='utf-8'))
+modules = '\n'.join(f.read_text(encoding='utf-8') for f in files)
+output = ROOT / 'assets' / 'index.html'
+output.parent.mkdir(exist_ok=True)
+output.write_text(shell.replace('/*MODULES*/', modules), encoding='utf-8', newline='\n')

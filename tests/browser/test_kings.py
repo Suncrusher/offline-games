@@ -66,5 +66,5 @@ if __name__=='__main__':
         for method,width in [('tap',320),('click',1024)]:
             p=b.new_page(viewport=dict(width=width,height=680),has_touch=method=='tap',is_mobile=method=='tap')
             p.set_default_timeout(3500)
-            p.goto((Path(__file__).resolve().parent/'assets/index.html').as_uri())
+            p.goto((Path(__file__).resolve().parents[2]/'assets/index.html').as_uri())
             check(p,method)

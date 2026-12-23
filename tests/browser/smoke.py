@@ -6,7 +6,7 @@ with sync_playwright() as t:
  p=b.new_page(viewport={'width':360,'height':640},offline=True,has_touch=True,is_mobile=True)
  errors=[]
  p.on('pageerror',lambda e:errors.append(e))
- p.goto((Path(__file__).parent/'assets/index.html').resolve().as_uri())
+ p.goto((Path(__file__).resolve().parents[2]/'assets/index.html').resolve().as_uri())
  p.locator('#gezeiten').tap()
  p.locator('.hot').tap()
  for turn in range(12):

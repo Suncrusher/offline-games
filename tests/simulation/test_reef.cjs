@@ -1,5 +1,5 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
-const R=Function(fs.readFileSync(__dirname+'/games/l_reef_core.js','utf8')+';return ReefCore')()
+const R=Function(fs.readFileSync(__dirname+'/../../src/games/reef/core.js','utf8')+';return ReefCore')()
 const copy=s=>JSON.parse(JSON.stringify(s))
 const send=(s,op,data={})=>R.command(s,{tick:s.tick,seq:s.seq+1,op,...data})
 const build=(s,pad,kind)=>send(s,'build',{pad,kind})

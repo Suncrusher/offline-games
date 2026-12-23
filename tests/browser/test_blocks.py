@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 
 def check(browser,touch):
     p=browser.new_page(offline=True,has_touch=touch,is_mobile=touch,viewport={'width':360,'height':700})
-    p.goto((Path(__file__).resolve().parent/'assets/index.html').as_uri())
+    p.goto((Path(__file__).resolve().parents[2]/'assets/index.html').as_uri())
     def hit(el):
         (el.tap if touch else el.click)()
     def load(indices,lines=0):

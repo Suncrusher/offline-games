@@ -4,7 +4,7 @@ Version 2.5 ist ein reines Solospiel. Sie öffnet keine Ports, sucht keine Gerä
 
 ## Spielzustand und Reihenfolge
 
-Das Modul games/l_reef_core.js arbeitet ohne Uhr, DOM, Netzwerk oder Zufall. Ein Tick entspricht 50 ms. Die Position ist die ganzzahlige Wegstrecke in Hundertstel Feldern. Versionsnummer, Kartenindex, Geld, Leben, Welle, Spawn-Zähler, Restwartezeit, Türme, Einheiten, Abklingzeiten und ID-Zähler gehören zum JSON-Zustand. IDs steigen innerhalb einer Partie und werden nach Verkauf oder Tod nie wiederverwendet. Vor einer neuen Karte vergibt der spätere Host eine neue Sitzungs-ID. Effekte sind flüchtige Rückgaben von step und gehören nicht in den Snapshot.
+Das Modul src/games/reef/core.js arbeitet ohne Uhr, DOM, Netzwerk oder Zufall. Ein Tick entspricht 50 ms. Die Position ist die ganzzahlige Wegstrecke in Hundertstel Feldern. Versionsnummer, Kartenindex, Geld, Leben, Welle, Spawn-Zähler, Restwartezeit, Türme, Einheiten, Abklingzeiten und ID-Zähler gehören zum JSON-Zustand. IDs steigen innerhalb einer Partie und werden nach Verkauf oder Tod nie wiederverwendet. Vor einer neuen Karte vergibt der spätere Host eine neue Sitzungs-ID. Effekte sind flüchtige Rückgaben von step und gehören nicht in den Snapshot.
 
 Der Host besitzt den verbindlichen Zustand. Beide Personen dürfen aus demselben Vorrat bauen, verbessern und verkaufen. Ein Client schickt z. B. {"session":"…","player":2,"request":17,"op":"build","pad":3,"kind":1}. Er sendet keine Preise, Schäden oder Spielstände. Andere Aktionen sind upgrade und sell mit Turm-ID sowie wave, pause und resume. Im Mehrspielermodus bestätigen beide den Wellenstart, die Fortsetzung und einen Neustart. Jeder kann pausieren.
 

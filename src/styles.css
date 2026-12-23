@@ -1,8 +1,4 @@
-<!doctype html><html lang=de><meta charset=utf-8>
-<meta name=viewport content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
-<title>Spielbucht</title>
-<style>
+
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#165665,transparent 68%),#072638;color:#efffff;font:16px system-ui;text-align:center;min-height:100vh;display:flex;align-items:center;justify-content:center}
 main{width:94vw;max-width:min(510px,72vh);padding:12px 0}
 button{font:inherit;color:inherit;border:1px solid #ffffff24;background:#174353;border-radius:15px;padding:12px;cursor:pointer;touch-action:manipulation}
@@ -88,19 +84,3 @@ aside svg{width:96px;margin:auto}
  100%{transform:scale(.12) rotate(290deg);opacity:0}
 }
 @media(prefers-reduced-motion:reduce){.blocks .eddy{display:none}}
-</style><main></main>
-<script>
-'use strict'
-const root=document.querySelector('main'), native=navigator.userAgent.endsWith(' SpielbuchtApp')
-
-const games=[]
-let active
-/*MODULES*/
-function home(){
- active=null
- root.innerHTML='<strong>✦　 OFFLINE　 ✦</strong><h1>Spielbucht</h1><p>Wähle dein Spiel</p>'+games.map((g,i)=>
- '<button class="entry" id="'+g.id+'" onclick="active=games['+i+'];active.menu()"><div>'+g.art()+'</div><span>'+g.title+'<br><small>'+g.type+' · '+g.progress()+'</small></span>›</button>').join('')
-}
-home()
-document.onkeydown=e=>{if(active&&active.key)active.key(e)}
-</script></html>

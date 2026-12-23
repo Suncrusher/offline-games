@@ -1,0 +1,20 @@
+<!doctype html><html lang=de><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Spielbucht</title>
+<style>/*STYLES*/</style><main></main>
+<script>
+'use strict'
+const root=document.querySelector('main'), native=navigator.userAgent.endsWith(' SpielbuchtApp')
+
+const games=[]
+let active
+/*MODULES*/
+function home(){
+ active=null
+ root.innerHTML='<strong>✦　 OFFLINE　 ✦</strong><h1>Spielbucht</h1><p>Wähle dein Spiel</p>'+games.map((g,i)=>
+ '<button class="entry" id="'+g.id+'" onclick="active=games['+i+'];active.menu()"><div>'+g.art()+'</div><span>'+g.title+'<br><small>'+g.type+' · '+g.progress()+'</small></span>›</button>').join('')
+}
+home()
+document.onkeydown=e=>{if(active&&active.key)active.key(e)}
+</script></html>

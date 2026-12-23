@@ -52,7 +52,7 @@ def check(browser,base,asset_dir):
     ctx.close()
 
 if __name__=='__main__':
-    source=Path(__file__).resolve().parent/'dist'/'offline-games'
+    source=Path(__file__).resolve().parents[2]/'dist'/'offline-games'
     tls=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     tls.load_cert_chain(sys.argv[1],sys.argv[2])
     pem=subprocess.check_output(['openssl','x509','-in',sys.argv[1],'-pubkey','-noout'])

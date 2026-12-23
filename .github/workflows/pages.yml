@@ -23,7 +23,9 @@ jobs:
         run: |
           python3 assemble.py
           python3 pwa.py
-          python3 check_pages.py
+          python3 tools/check_pages.py
+          node tests/simulation/test_reef.cjs
+          python3 tests/integration/test_encoding.py
       - uses: actions/upload-pages-artifact@v4
         if: github.event.repository.private == false
         with:

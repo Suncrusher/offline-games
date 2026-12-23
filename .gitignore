@@ -9,3 +9,10 @@ dist/
 .dev.vars*
 .env*
 node_modules/
+*.keystore
+*.jks
+*.key
+*.pem
+.wrangler/
+*.log
+.venv/

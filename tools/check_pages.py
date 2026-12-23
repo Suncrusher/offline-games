@@ -3,7 +3,7 @@ from pathlib import Path
 import json, struct
 from app_icons import WEB
 
-root = Path(__file__).resolve().parent / 'dist' / 'offline-games'
+root = Path(__file__).resolve().parents[1] / 'dist' / 'offline-games'
 allowed = {'index.html', 'manifest.webmanifest', 'sw.js', *WEB}
 if root.is_symlink() or root.parent.is_symlink() or set(p.name for p in root.iterdir()) != allowed:
     raise SystemExit('Unexpected Pages artifact layout')
