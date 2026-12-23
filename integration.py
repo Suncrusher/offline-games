@@ -1,10 +1,11 @@
+from pathlib import Path
 import os
 from playwright.sync_api import sync_playwright
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from functools import partial
 from threading import Thread
 import json
-http=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory='dist'))
+http=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=Path(__file__).resolve().parent / 'dist'))
 Thread(target=http.serve_forever,daemon=True).start()
 url='http://127.0.0.1:%d/offline-games/'%http.server_port
 with sync_playwright() as t:

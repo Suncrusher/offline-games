@@ -9,7 +9,7 @@ with sync_playwright() as tool:
  import tempfile
  d=tempfile.TemporaryDirectory()
  file=Path(d.name)/'test.html'
- file.write_text((Path(__file__).parent/'assets/index.html').read_text().replace("script-src 'unsafe-inline'","script-src 'unsafe-inline' 'unsafe-eval'").replace("return {id:","return {inspect:s=>eval(s),id:"))
+ file.write_text((Path(__file__).parent/'assets/index.html').read_text(encoding='utf-8').replace("script-src 'unsafe-inline'","script-src 'unsafe-inline' 'unsafe-eval'").replace("return {id:","return {inspect:s=>eval(s),id:"), encoding='utf-8', newline='\n')
  p.goto(file.as_uri())
  p.locator('#gezeiten').tap()
  ev=lambda s:p.evaluate('s=>{let r=active.inspect(s);return typeof r==="function"?r():r}',s)

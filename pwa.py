@@ -1,6 +1,7 @@
 from pathlib import Path
 import json,struct,zlib,hashlib,math
-out=Path('dist/offline-games')
+ROOT = Path(__file__).resolve().parent
+out = ROOT / 'dist' / 'offline-games'
 out.mkdir(parents=True,exist_ok=True)
 def chunk(t,b):
  return struct.pack('>I',len(b))+t+b+struct.pack('>I',zlib.crc32(t+b))
@@ -18,14 +19,14 @@ for n in (192,512):
  name=f'icon-{n}.png'
  (out/name).write_bytes(icon(n))
  icons.append(dict(src=name,sizes=f'{n}x{n}',type='image/png',purpose='any maskable'))
-(out/'manifest.webmanifest').write_text(json.dumps(dict(name='Spielbucht',short_name='Spielbucht',lang='de',id='./',start_url='./',scope='./',display='standalone',background_color='#072638',theme_color='#072638',icons=icons)))
-page=Path('assets/index.html').read_text().replace("default-src 'none';","default-src 'none'; worker-src 'self'; manifest-src 'self'; img-src 'self';").replace('<title>',"""<link rel=manifest href="./manifest.webmanifest"><link rel=icon href="./icon-192.png"><meta name=theme-color content="#072638"><title>""")
+(out/'manifest.webmanifest').write_text(json.dumps(dict(name='Spielbucht',short_name='Spielbucht',lang='de',id='./',start_url='./',scope='./',display='standalone',background_color='#072638',theme_color='#072638',icons=icons)), encoding='utf-8', newline='\n')
+page=(ROOT / 'assets' / 'index.html').read_text(encoding='utf-8').replace("default-src 'none';","default-src 'none'; worker-src 'self'; manifest-src 'self'; img-src 'self';").replace('<title>',"""<link rel=manifest href="./manifest.webmanifest"><link rel=icon href="./icon-192.png"><meta name=theme-color content="#072638"><title>""")
 (out/'index.html').write_text(page.replace('</html>',"""<script>
 if('serviceWorker' in navigator){
  navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>document.documentElement.dataset.offline='ready').catch(()=>alert('Offline-Installation fehlgeschlagen'))
 }
-</script></html>"""))
+</script></html>"""), encoding='utf-8', newline='\n')
 files=['index.html','manifest.webmanifest','icon-192.png','icon-512.png']
-sw=Path('sw.js').read_text()
+sw=(ROOT / 'sw.js').read_text(encoding='utf-8')
 version=hashlib.sha256(sw.encode()+b''.join((out/f).read_bytes() for f in files)).hexdigest()[:16]
-(out/'sw.js').write_text(sw.replace('VERSION',version).replace('FILES',json.dumps(files)))
+(out/'sw.js').write_text(sw.replace('VERSION',version).replace('FILES',json.dumps(files)), encoding='utf-8', newline='\n')
