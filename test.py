@@ -42,9 +42,10 @@ with sync_playwright() as tool:
  p.locator('#gezeiten').tap()
  assert p.locator(':disabled').count()==10
  print('touch, swipe, restart, win, reload OK',flush=True)
+ p.emulate_media(reduced_motion='reduce')
  print(ev('''async()=>{
  let seed=42;Math.random=()=>((seed=seed*16807%2147483647)/2147483647)
- window.setTimeout=fn=>fn()
+
  let tries=[],loss=false
  for(let l=0;l<12;l++){
  let n=0

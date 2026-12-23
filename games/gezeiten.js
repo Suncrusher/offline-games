@@ -4,7 +4,7 @@ try{done=Math.min(12,Math.max(0,parseInt(native?prompt('get','gezeiten.done'):lo
 function save(){
  try{
  if(native){if(prompt(String(done),'gezeiten.done')!=='true')throw Error()}
- else localStorage['gezeiten.done']=String(done)
+ else localStorage.setItem('gezeiten.done',String(done))
  error=false
  }catch(e){error=true}
 }
@@ -80,44 +80,127 @@ function choose(i){
  if(sel>=0&&adjacent(sel,i))play(sel,i)
  else{sel=sel===i?-1:i;draw('Wähle ein Nachbarfeld')}
 }
-function draw(msg='',hit=new Set()){
- document.querySelector('header').innerHTML='<small>Noch</small>'+targets.map((t,j)=>'<span>'+(t<0?'Symbole':icon(t))+'<b>'+left[j]+'</b></span>').join('')+'<b>'+moves+' Züge</b>'
+function draw(msg='',tiles=board,remaining=left,turns=moves){
+ document.querySelector('header').innerHTML='<small>Noch</small>'+targets.map((t,j)=>'<span>'+(t<0?'Symbole':icon(t))+'<b>'+remaining[j]+'</b></span>').join('')+'<b>'+turns+' Züge</b>'
  const grid=document.querySelector('article')
  if(!grid.children.length)grid.innerHTML=ids.map(i=>'<button data-i="'+i+'" onclick="if(event.detail===0)active.choose('+i+')"></button>').join('')
  for(let i of ids){
  let el=grid.children[i]
- el.className=hit.has(i)?'gone':sel===i?'selected':''
- el.setAttribute('aria-label',shapes[board[i]][0])
- el.innerHTML=icon(board[i])
+ el.className=sel===i?'selected':''
+ if(el.dataset.tile!==String(tiles[i])){
+  el.dataset.tile=tiles[i]
+  el.setAttribute('aria-label',shapes[tiles[i]][0])
+  el.innerHTML=icon(tiles[i])
+ }
  }
  document.querySelector('footer').textContent=msg
 }
-const pause=ms=>new Promise(r=>setTimeout(r,ms))
-async function play(a,b){
- if(busy||!adjacent(a,b))return
- let token=epoch
- busy=true;sel=-1;swap(a,b);draw()
- await pause(140);if(token!==epoch)return
- let hit=matches(),chain=0
- if(!hit.size){swap(a,b);draw('Keine Reihe · kein Zug verbraucht');busy=false;return}
+// Animate the glyphs, keeping the grid and all pointer targets stationary.
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+function motion(grid,phase,items){
+ if(reduced.matches||!grid.animate)return
+ grid.dataset.phase=phase
+ const animations=[]
+ function run(el,frames,duration,delay=0){
+  animations.push(el.animate(frames,{duration,delay,fill:'both',easing:'ease-in-out'}))
+ }
+ const cells=grid.children
+ const stepX=cells[1].offsetLeft-cells[0].offsetLeft
+ const stepY=cells[7].offsetTop-cells[0].offsetTop
+ if(phase==='swap'||phase==='return'){
+  for(const [to,from] of items){
+   const dx=(from%7-to%7)*stepX,dy=(Math.floor(from/7)-Math.floor(to/7))*stepY
+   run(cells[to].firstElementChild,[
+    {transform:'translate('+dx+'px,'+dy+'px)'},
+    {transform:'translate('+(dx*.5-dy*.19)+'px,'+(dy*.5+dx*.19)+'px) scale(.91)'},
+    {transform:'translate(0,0)'}
+   ],phase==='swap'?135:115)
+  }
+ }else if(phase==='match'){
+  let bursts=0
+  for(const i of items){
+   const el=cells[i],delay=(i%3)*8
+   run(el.firstElementChild,[
+    {transform:'scale(1)',opacity:1},
+    {transform:'scale(1.16)',opacity:1,offset:.35},
+    {transform:'scale(.14)',opacity:0}
+   ],157,delay)
+   run(el,[{backgroundColor:'#123b4c'},{backgroundColor:shapes[el.dataset.tile][1],offset:.33},{backgroundColor:'#123b4c'}],165,delay)
+   if(bursts++<12){
+    const spark=document.createElement('i')
+    spark.className='spray'
+    spark.style.color=shapes[el.dataset.tile][1]
+    el.append(spark)
+    run(spark,[{opacity:0,transform:'scale(.15)'},{opacity:1,offset:.3},{opacity:0,transform:'scale(1.24)'}],151,delay+20)
+   }
+  }
+ }else{
+  for(const [to,rows] of items){
+   const el=cells[to]
+   run(el.firstElementChild,[
+    {transform:'translateY('+(-rows*stepY)+'px)',easing:'cubic-bezier(.36,0,.75,.42)'},
+    {transform:'translateY(2px) scale(1.04,.94)',offset:.82},
+    {transform:'translateY(0)'}
+   ],145+Math.min(40,rows*10),(to%7)*4)
+  }
+ }
+ const waits=animations.map(a=>a.finished?a.finished.catch(()=>{}):new Promise(resolve=>{a.onfinish=a.oncancel=resolve}))
+ return Promise.all(waits).then(()=>{
+  for(const a of animations)a.cancel()
+  grid.querySelectorAll('.spray').forEach(el=>el.remove())
+  delete grid.dataset.phase
+ })
+}
+// Resolve the entire turn synchronously. Only snapshots are used during playback.
+function resolveTurn(a,b){
+ const frames=[]
+ swap(a,b)
+ const swapped=board.slice()
+ let hit=matches()
+ if(!hit.size){swap(a,b);return {swapped,frames,win:false}}
  moves--
  while(hit.size){
- chain++
- for(let i of hit)targets.forEach((t,j)=>{if(t<0||board[i]===t)left[j]=Math.max(0,left[j]-1)})
- draw(chain>1?'Kaskade × '+chain:'',hit)
- await pause(190);if(token!==epoch)return
- for(let x=0;x<7;x++){
- let pos=x+42
- for(let i=pos;i>=0;i-=7)if(!hit.has(i)){board[pos]=board[i];pos-=7}
- while(pos>=0){board[pos]=random();pos-=7}
+  for(let i of hit)targets.forEach((t,j)=>{if(t<0||board[i]===t)left[j]=Math.max(0,left[j]-1)})
+  const drops=[]
+  for(let x=0;x<7;x++){
+   let pos=x+42
+   for(let i=pos;i>=0;i-=7)if(!hit.has(i)){
+    if(pos!==i)drops.push([pos,(pos-i)/7])
+    board[pos]=board[i];pos-=7
+   }
+   const missing=(pos-x)/7+1
+   while(pos>=0){drops.push([pos,missing]);board[pos]=random();pos-=7}
+  }
+  frames.push({hit,drops,after:board.slice(),remaining:left.slice()})
+  hit=matches()
  }
- draw(chain>1?'Kaskade × '+chain:'')
- await pause(210);if(token!==epoch)return
- hit=matches()
- }
- let win=left.every(v=>v===0)
- if(win||!moves){
+ const win=left.every(v=>v===0)
  if(win){done=Math.max(done,level+1);save()}
+ return {swapped,frames,win}
+}
+async function play(a,b){
+ if(busy||!adjacent(a,b))return
+ const token=epoch,grid=root.querySelector('article'),pair=[[a,b],[b,a]]
+ busy=true;sel=-1
+ const before=left.slice(),previousMoves=moves
+ const {swapped,frames,win}=resolveTurn(a,b)
+ let shown=swapped
+ draw('',shown,before,previousMoves)
+ await motion(grid,'swap',pair);if(token!==epoch)return
+ if(!frames.length){
+  draw('Keine Reihe · kein Zug verbraucht')
+  await motion(grid,'return',pair);if(token!==epoch)return
+  busy=false;return
+ }
+ for(let [n,frame] of frames.entries()){
+  const msg=n?'Kaskade × '+(n+1):''
+  draw(msg,shown,frame.remaining)
+  await motion(grid,'match',frame.hit);if(token!==epoch)return
+  shown=frame.after
+  draw(msg,shown,frame.remaining)
+  await motion(grid,'fall',frame.drops);if(token!==epoch)return
+ }
+ if(win||!moves){
  root.innerHTML='<aside>'+icon(win?2:1)+'</aside><h2>'+(win?(level===11?'Alle Level geschafft!':'Level '+(level+1)+' geschafft!'):'Keine Züge mehr')+'</h2>'+warning()+'<button onclick="active.menu()">Levelauswahl</button> '+(win&&level===11?'':'<button class=hot onclick="active.start('+(level+Number(win))+')">'+(win?'Weiter':'Noch einmal')+'</button>')
  return
  }
