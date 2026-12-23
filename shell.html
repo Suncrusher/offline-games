@@ -1,0 +1,40 @@
+<!doctype html><html lang=de><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Spielbucht</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#165665,transparent 68%),#072638;color:#efffff;font:16px system-ui;text-align:center;min-height:100vh;display:flex;align-items:center;justify-content:center}
+main{width:94vw;max-width:min(510px,72vh);padding:12px 0}
+button{font:inherit;color:inherit;border:1px solid #ffffff24;background:#174353;border-radius:15px;padding:12px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+strong{color:#8ff2d9;font-weight:500;letter-spacing:4px;font-size:12px}
+h1{font:italic 54px Georgia;margin:6px}
+p{color:#b4d6de;font-size:14px}
+nav,header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+section,article{display:grid;gap:5px;grid-template-columns:repeat(3,1fr);margin:18px 0}
+section button{font-size:24px;padding:18px 0}
+.hot{background:#9ff4d7;color:#073343;font-weight:bold}
+article{grid-template-columns:repeat(7,1fr);background:#031f31;padding:7px;border-radius:20px;gap:3px;touch-action:none;user-select:none;box-shadow:0 10px 32px #00152577;margin:12px 0}
+article button{padding:7%;border:0;border-radius:20%;background:#123b4c;touch-action:none;transition:transform .16s}
+svg{display:block;width:100%;filter:drop-shadow(0 3px 1px #00162488);pointer-events:none}
+.selected{box-shadow:inset 0 0 0 3px white;background:#326477}
+.gone{transform:scale(.05)}
+header{margin-top:12px;background:#ffffff10;border-radius:15px;padding:8px 14px}
+header span{display:flex;align-items:center;gap:5px}header svg{width:27px}
+small{color:#a5d7db}footer{min-height:24px;font-size:14px;color:#b6e4ed}
+aside svg{width:96px;margin:auto}
+</style><main></main>
+<script>
+'use strict'
+const root=document.querySelector('main'), native=navigator.userAgent.endsWith(' SpielbuchtApp')
+
+const games=[]
+let active
+/*MODULES*/
+function home(){
+ active=null
+ root.innerHTML='<strong>✦　 OFFLINE　 ✦</strong><h1>Spielbucht</h1><p>Wähle dein Spiel</p>'+games.map((g,i)=>
+ '<button style="width:88%;padding:26px;background:linear-gradient(140deg,#216472,#103447)" onclick="active=games['+i+'];active.menu()"><div style="display:flex;width:68%;margin:auto">'+g.art()+'</div><h2>'+g.title+'</h2>'+g.type+' · '+g.progress()+'</button>').join('')
+}
+home()
+</script></html>
