@@ -1,4 +1,4 @@
-# Spielbucht 2.0
+# Spielbucht 2.1
 
 Fünf lokale Spiele für Android und Browser. Keine externen Inhalte, Konten, Datenbanken oder Werbung. Bedienung und Speicherformat stehen in [SPECS.md](SPECS.md).
 
@@ -26,13 +26,13 @@ Browserdaten sind an Profil und Origin (Protokoll, Host und Port) gebunden. Vers
 
 ## Android
 
-Android 8 oder höher mit aktuellem WebView. Die signierte APK im Dateimanager öffnen. Beim Wechsel von Version 1 als Update installieren. Die Vorgängerversion nicht deinstallieren, sonst gehen Spielstände verloren.
+Android 8 oder höher mit aktuellem WebView. Die signierte APK im Dateimanager öffnen. Beim Wechsel von Version 1 oder 2.0 als Update installieren. Die Vorgängerversion nicht deinstallieren, sonst gehen Spielstände verloren.
 
 Build auf Linux x86_64 mit Java 21 inklusive keytool, Python 3, bash, curl, openssl, unzip und zip.
 
     bash build.sh
 
-Das Skript lädt beim ersten Lauf die festgelegten Versionen von AAPT2, Android-API-Stubs, ECJ, dx und apksig von Google und Maven Central nach ../kit. Es erzeugt ../Spielbucht-2.apk und prüft die Signatur. Für einen eigenen Build wird dort ein eigener Schlüssel generiert. ../kit/key.p12 und ../kit/password privat sichern, nie einchecken. Ausschließlich der bisherige Schlüssel erlaubt Updates der gelieferten APK. Für neue Releases versionCode erhöhen. Das Buildverfahren ist wiederholbar, Binärdateien sind durch Signatur und Zeitstempel nicht bytegleich.
+Das Skript lädt beim ersten Lauf die festgelegten Versionen von AAPT2, Android-API-Stubs, ECJ, dx und apksig von Google und Maven Central nach ../kit. Es erzeugt ../Spielbucht-2.1.apk und prüft die Signatur. Für einen eigenen Build wird dort ein eigener Schlüssel generiert. ../kit/key.p12 und ../kit/password privat sichern, nie einchecken. Ausschließlich der bisherige Schlüssel erlaubt Updates der gelieferten APK. Für neue Releases versionCode erhöhen. Das Buildverfahren ist wiederholbar, Binärdateien sind durch Signatur und Zeitstempel nicht bytegleich.
 
 ## Tests
 
@@ -48,3 +48,19 @@ Das Skript lädt beim ersten Lauf die festgelegten Versionen von AAPT2, Android-
     python3 test_foundations.py
 
 Optional CHROMIUM auf eine vorhandene Chromium-Binärdatei setzen. smoke.py bedient die reale HTML-Datei per Touch. test.py verwendet zusätzlich eine temporäre instrumentierte Kopie für die zwölf Level. integration.py prüft unter localhost die PWA und spielt offline mit Touch. Für Endzustände kommen gezielt vorbereitete Spielstände zum Einsatz. Kein Android-Gerätetest.
+
+### APK selbst bauen unter Windows mit WSL 2
+
+Für die normale Installation genügt die signierte APK. Zum Selbstbauen Ubuntu 24.04 unter WSL 2 auf einem x86-64-Rechner öffnen. Das private Repository mit dem eigenen autorisierten Git-Zugang im Linux-Heimverzeichnis auschecken. Damit bleiben Unix-Zeilenenden und die Dateiberechtigungen für die Schlüssel erhalten.
+
+    sudo apt update
+    sudo apt install git openjdk-21-jdk-headless python3 curl openssl zip unzip
+    mkdir -p ~/spielbucht-build
+    cd ~/spielbucht-build
+    git clone https://github.com/Suncrusher/offline-games.git
+    cd offline-games
+    bash build.sh
+    sha256sum ../Spielbucht-2.1.apk
+    explorer.exe ..
+
+Die APK aus dem übergeordneten Ordner auf das Telefon übertragen. Ein eigener Build ohne vorhandenes Schlüsselpaar ist separat signiert. Er kann die gelieferte App nicht aktualisieren. Zum Erhalt der Spielstände die vorhandene Installation und deren Daten behalten. Version 2.1 nutzt Paket de.spielbucht.puzzle und Versionscode 3.
