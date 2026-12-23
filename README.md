@@ -2,7 +2,7 @@
 
 Sechs lokale Spiele für Android und Browser. Keine externen Inhalte, Konten, Datenbanken oder Werbung. Bedienung und Speicherformat stehen in [SPECS.md](SPECS.md).
 
-Riffwacht bietet drei Karten mit je fünf Wellen im Solomodus. Gespeichert werden die freigeschalteten Karten. Die laufende Runde endet beim Verlassen der Karte. [LAN-Entwurf](LAN.md) beschreibt die geplante Erweiterung. Version 2.3 enthält keine Netzwerkfunktion.
+Riffwacht bietet acht Karten mit 10 bis 25 Wellen, sechs Turmtypen und einem Schlussgegner. Lupe und doppeltes Tempo erleichtern lange Runden. Pause, Kartenmenü und Wellenende sichern die aktuelle Runde. „Fortsetzen“ lädt sie. Der Start einer anderen Karte ersetzt den Zwischenstand. Kartenfreischaltungen bleiben erhalten. [LAN-Entwurf](LAN.md) beschreibt die geplante Erweiterung. Der Solomodus benötigt kein Netzwerk.
 
 ## Browser und PWA
 

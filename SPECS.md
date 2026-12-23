@@ -12,8 +12,10 @@ Die vier neuen Spiele sichern jeweils die aktuelle Partie nach Aktionen. In Andr
 
 ## Riffwacht
 
-Das sechste Spiel nutzt reef.done (höchste abgeschlossene Karte, 0 bis 3). Ein Sieg erhöht den Wert sofort. Die laufende Runde bleibt im Arbeitsspeicher. Bei verborgenem Tab pausiert die Welle. Neustart und Rückkehr zur Kartenauswahl beenden sie.
+Die drei bisherigen Karten behalten Indizes, Wege und Bauplätze. reef.done enthält den höchsten Abschluss (0 bis 8). reef.state speichert einen einzelnen JSON-Zwischenstand der Simulation v2. Bauen, Wellenstart, Pause, Hintergrundwechsel und Wellenende sichern den Zustand. Fortsetzen einer laufenden Welle öffnet diese pausiert. Neue Karte oder Neustart ersetzt den Zwischenstand, ein Ergebnis löscht ihn.
 
-Auf jeder Karte starten sechs Leben und 100 Gold. Gegner folgen dem markierten Weg vom Strudel zum Leuchtturm. Durchbrüche kosten je ein Leben. Nach fünf abgewehrten Wellen ist die Karte gewonnen. Die nächste Welle startet manuell. Gegner bringen 5 bzw. 10 Gold, abgeschlossene Zwischenwellen 20. Acht Bauplätze stehen zur Wahl. Die Harpune feuert rasch, Frost halbiert die Geschwindigkeit für 24 Ticks, der Mörser verursacht Flächenschaden. Maximalstufe 3. Ein Verkauf erstattet abgerundet 75 Prozent des eingesetzten Goldes.
+Die acht Karten wachsen von 9 × 7 bis 14 × 11 Feldern. Sie umfassen 10, 12, 15, 18, 20, 22, 24 und 25 Wellen. Die letzte endet mit einem großen Gegner. Start mit sechs Leben und 100 Gold, ab Karte vier je 15 zusätzlich pro Karte. Gegner folgen den Pfeilen vom Strudel zum Leuchtturm. Durchbrüche kosten je ein Leben. Gegner bringen 5 bzw. 10 Gold, Zwischenwellen 20. Verkauf erstattet abgerundet 75 Prozent. Die Lupe öffnet einen verschiebbaren Ausschnitt. Tempo 2× ändert nur den Takt der Anzeige und Fortschaltung, keine Spielregeln.
 
-games/l_reef_core.js enthält den deterministischen Simulationskern, games/m_reef.js steuert Eingabe, Zeichnen und Freischaltungen. Einzelheiten zum späteren gemeinsamen Spiel stehen in LAN.md.
+Harpune (40) feuert rasch, Frost (45) halbiert das Tempo für 24 Ticks, Mörser (60) trifft Gegner im Umkreis. Blitz (65) springt bis zu zweimal weiter. Blase (55) bremst Gruppen für 12 Ticks. Kristall (80) trifft weit und wirkt doppelt gegen Panzer und Boss. Jeder Turm lässt sich bis Stufe 3 verbessern. Der Kern berechnet sofortige Treffer, die Anzeige illustriert sie separat mit eigenen Effekten. Reduzierte Bewegung schaltet Effekte aus.
+
+Alle Karten sind mit regulärem Budget in deterministischen Testpartien lösbar. Der Test nutzt keine zusätzlichen Ressourcen. Der LAN-Entwurf steht in LAN.md.

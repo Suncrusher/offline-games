@@ -28,7 +28,7 @@ def check(b,url,touch,width):
     def wave():hit('#reefWave')
     def enter():
         hit('#reef')
-        assert p.locator('.entry:disabled').count()==2
+        assert p.locator('.entry:disabled').count()==7
         hit('.entry')
     enter()
     assert p.locator('.pad').count()==8
@@ -58,7 +58,7 @@ def check(b,url,touch,width):
     p.wait_for_timeout(300)
     assert field()!=still
     hit('nav button',1)
-    assert '0 / 5' in hud()
+    assert '0 / 10' in hud()
     # Advance the same requestAnimationFrame callback in 250 ms increments.
     p.evaluate("""()=>{
      const original=requestAnimationFrame
@@ -82,16 +82,16 @@ def check(b,url,touch,width):
     wave();p.evaluate('advance()')
     assert 'gefallen' in info() and not p.evaluate('localStorage["reef.done"]')
     action(0)
-    for w in range(5):
-        for i,k in [(0,0),(1,2),(2,0),(3,1)]:
+    for w in range(10):
+        for i,k in enumerate([0,2,3,1,5,4,0,2]):
             if 'frei' in p.locator('.pad').nth(i).get_attribute('aria-label'):
                 pad(i)
                 if p.locator('#reefActions button').nth(k).is_enabled():action(k)
-        for i in range(4):
-            el=p.locator('.pad').nth(i)
-            if 'frei' in el.get_attribute('aria-label'):continue
-            if 'chosen' not in el.get_attribute('class'):pad(i)
-            if p.locator('#reefActions button').first.is_enabled():action(0)
+                else:break
+            if i>=1:
+                for j in range(i+1):
+                    if 'chosen' not in p.locator('.pad').nth(j).get_attribute('class'):pad(j)
+                    if p.locator('#reefActions button').first.is_enabled():action(0)
         wave();p.evaluate('advance()')
         assert 'gefallen' not in info()
     assert 'gerettet' in info()
@@ -103,7 +103,27 @@ def check(b,url,touch,width):
     p.evaluate('advance()')
     p.reload()
     hit('#reef')
-    assert p.locator('.entry:disabled').count()==1
+    assert p.locator('.entry:disabled').count()==6
+    p.evaluate('localStorage["reef.done"]="7"')
+    p.reload();hit('#reef');hit('.entry',7)
+    assert 'Tiefenkrone' in p.locator('nav').inner_text()
+    assert '0 / 25' in hud() and p.locator('.pad').count()==14
+    hit('#reefZoom')
+    assert p.locator('.pad').first.bounding_box()['width']>=44
+    p.locator('#reefView').evaluate('e=>{e.scrollLeft=300;e.scrollTop=150}')
+    assert not p.locator('.built').count()
+    hit('#reefZoom')
+    pad(0);action(3);pad(1);action(4)
+    assert 'Blase' in info()
+    hit('#reefSpeed')
+    wave();p.wait_for_timeout(1200);wave()
+    assert 'Pause' in info()
+    snapshot=p.evaluate('localStorage["reef.state"]')
+    p.reload();hit('#reef');hit('#reefResume')
+    assert 'Pause' in info() and p.evaluate('localStorage["reef.state"]')==snapshot
+    assert p.locator('.built').count()==2
+    wave();p.wait_for_timeout(300);wave()
+    assert p.evaluate('JSON.parse(localStorage["reef.state"]).tick')>__import__('json').loads(snapshot)['tick']
     assert not errors,errors
     print(width,'touch' if touch else 'mouse','offline, HUD, towers, pause, restart, loss, win, unlock, reload OK',flush=True)
     ctx.close()

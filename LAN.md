@@ -1,6 +1,6 @@
 # Riffwacht im lokalen Netz – Entwurf
 
-Version 2.3 ist ein reines Solospiel. Sie öffnet keine Ports, sucht keine Geräte und bietet keine Lobby. Die folgende Erweiterung ist geplant. Für den Solomodus bleiben Netzwerk und Konto entbehrlich.
+Version 2.5 ist ein reines Solospiel. Sie öffnet keine Ports, sucht keine Geräte und bietet keine Lobby. Die folgende Erweiterung ist geplant. Für den Solomodus bleiben Netzwerk und Konto entbehrlich.
 
 ## Spielzustand und Reihenfolge
 

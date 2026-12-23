@@ -68,6 +68,15 @@ aside svg{width:96px;margin:auto}
 #reefActions p{margin:6px auto}
 #reefActions button{padding:6px 0}
 #reefWave{width:100%}
+.reefTools{display:flex;align-items:center;justify-content:space-between;gap:2px;margin:6px 0;color:#ffe1a0;font-size:clamp(12px,3.6vw,16px)}
+.reefTools button{padding:8px;color:white}
+#reefView{overflow:auto;border-radius:16px;max-height:43vh;overscroll-behavior:contain}
+#reefField .pad{width:calc(99% / var(--cols));font-size:clamp(14px,4vw,23px)}
+#reefField.zoom .pad{font-size:22px}
+#reefActions.shop{display:grid;grid-template-columns:repeat(3,1fr)}
+#reefActions.shop button{font-size:13px;padding:4px 0}
+#reefActions.shop button:disabled{opacity:.62}
+#reefInfo{font-size:14px}
 </style><main></main>
 <script>
 'use strict'
