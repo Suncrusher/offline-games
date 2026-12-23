@@ -8,7 +8,7 @@ source = Path(__file__).resolve().parent
 with tempfile.TemporaryDirectory() as directory:
     root = Path(directory) / 'Spiele für Gäste'
     (root / 'games').mkdir(parents=True)
-    paths = ['assemble.py', 'pwa.py', 'shell.html', 'sw.js']
+    paths = ['app_icons.py', 'assemble.py', 'pwa.py', 'shell.html', 'sw.js']
     paths.extend(sorted(f.relative_to(source) for f in (source / 'games').glob('*.js')))
     for path in paths:
         text = (source / path).read_text(encoding='utf-8')

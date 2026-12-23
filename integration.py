@@ -21,7 +21,7 @@ with sync_playwright() as t:
  print('manifest',manifest['errors'],c.send('Page.getInstallabilityErrors'))
  assert not manifest['errors']
  assert p.evaluate('navigator.serviceWorker.controller!==null')
- assert p.evaluate('async()=> (await (await caches.open((await caches.keys())[0])).keys()).length')==4
+ assert p.evaluate('async()=> (await (await caches.open((await caches.keys())[0])).keys()).length')==7
  context.set_offline(True)
  p.evaluate("localStorage['gezeiten.done']=7")
  def get(id):return p.evaluate('id=>JSON.parse(localStorage[id+".state"])',id)

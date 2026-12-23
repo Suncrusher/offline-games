@@ -10,7 +10,9 @@ for p in $m/com/google/android/android/4.1.1.4/android-4.1.1.4.jar $m/org/eclips
 unzip -oq aapt2*.jar aapt2
 chmod +x aapt2
 src="$project"
-./aapt2 link -I android*.jar --manifest $src/AndroidManifest.xml -A $src/assets -o game.zip
+python3 "$src/app_icons.py" launcher-res
+./aapt2 compile --dir launcher-res -o launcher.zip
+./aapt2 link -I android*.jar --manifest $src/AndroidManifest.xml -A "$src/assets" -o game.zip launcher.zip
 java -jar ecj*.jar -8 -proc:none -cp android-4.1.1.4.jar -d classes $src/Game.java
 java -cp 'dalvik-dx-9.0.0_r3.jar' com.android.dx.command.Main --dex --output=classes.dex classes
 zip -0 game.zip classes.dex
