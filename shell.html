@@ -23,6 +23,20 @@ header{margin-top:12px;background:#ffffff10;border-radius:15px;padding:8px 14px}
 header span{display:flex;align-items:center;gap:5px}header svg{width:27px}
 small{color:#a5d7db}footer{min-height:24px;font-size:14px;color:#b6e4ed}
 aside svg{width:96px;margin:auto}
+.entry{display:flex;align-items:center;width:97%;padding:13px;margin:9px auto;gap:12px;text-align:left;font-size:21px;background:linear-gradient(125deg,#215a69,#103447)}
+.entry div{display:flex;align-items:center;justify-content:center;width:24%;font-weight:bold;color:#ffda88;font-size:27px}
+.entry span{flex:1}.entry small{font-size:13px}
+.mat{display:grid;gap:3px;background:#062131;padding:6px;border-radius:14px;margin:12px auto;touch-action:none;user-select:none}
+.mat>*{aspect-ratio:1;display:grid;place-items:center;border-radius:12%;padding:0;font-weight:bold}
+.pick{outline:3px solid #ffdc81;outline-offset:-3px}
+.bar{display:flex;gap:5px;justify-content:center;margin:10px auto}
+.bar button{flex:1;padding:10px 0}
+.note{color:#ffe090;min-height:22px;font-weight:bold;margin:10px 0}
+.card{background:#fff7e5;color:#102e44;border-radius:6px;padding:2px 0;width:100%;height:clamp(53px,16vw,78px);font:bold clamp(13px,4vw,21px) Georgia;display:flex;justify-content:center;align-items:flex-start;box-shadow:0 1px 2px #0008;letter-spacing:-.6px}
+.red{color:#bc3352}.back{background:repeating-linear-gradient(45deg,#16646c 0 4px,#23858a 4px 6px);border:2px solid #a8ede2;color:white}
+.blank{color:#84b6c4;background:#082b3b;align-items:center}
+.piles{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:14px 0 5px}
+.piles div{min-width:0}
 </style><main></main>
 <script>
 'use strict'
@@ -34,7 +48,8 @@ let active
 function home(){
  active=null
  root.innerHTML='<strong>✦　 OFFLINE　 ✦</strong><h1>Spielbucht</h1><p>Wähle dein Spiel</p>'+games.map((g,i)=>
- '<button style="width:88%;padding:26px;background:linear-gradient(140deg,#216472,#103447)" onclick="active=games['+i+'];active.menu()"><div style="display:flex;width:68%;margin:auto">'+g.art()+'</div><h2>'+g.title+'</h2>'+g.type+' · '+g.progress()+'</button>').join('')
+ '<button class="entry" id="'+g.id+'" onclick="active=games['+i+'];active.menu()"><div>'+g.art()+'</div><span>'+g.title+'<br><small>'+g.type+' · '+g.progress()+'</small></span>›</button>').join('')
 }
 home()
+document.onkeydown=e=>{if(active&&active.key)active.key(e)}
 </script></html>

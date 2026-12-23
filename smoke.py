@@ -6,7 +6,7 @@ with sync_playwright() as t:
  errors=[]
  p.on('pageerror',lambda e:errors.append(e))
  p.goto((Path(__file__).parent/'assets/index.html').resolve().as_uri())
- p.locator('main button').tap()
+ p.locator('#gezeiten').tap()
  p.locator('.hot').tap()
  for turn in range(12):
   cells=p.locator('article button')
@@ -37,5 +37,5 @@ with sync_playwright() as t:
  p.locator('nav button').first.tap()
  p.get_by_text('‹ Spielbucht').tap()
  p.reload()
- assert '1 / 12' in p.locator('button').inner_text() and not errors,errors
+ assert '1 / 12' in p.locator('#gezeiten').inner_text() and not errors,errors
  print('Release OK',turn+1)

@@ -10,7 +10,7 @@ with sync_playwright() as tool:
  file=Path(d.name)/'test.html'
  file.write_text((Path(__file__).parent/'assets/index.html').read_text().replace("script-src 'unsafe-inline'","script-src 'unsafe-inline' 'unsafe-eval'").replace("return {id:","return {inspect:s=>eval(s),id:"))
  p.goto(file.as_uri())
- p.locator('main button').tap()
+ p.locator('#gezeiten').tap()
  ev=lambda s:p.evaluate('s=>{let r=active.inspect(s);return typeof r==="function"?r():r}',s)
  assert p.locator(':disabled').count()==11
  p.locator('.hot').tap()
@@ -38,7 +38,7 @@ with sync_playwright() as tool:
   p.wait_for_function('active.inspect(\'!busy\')||document.querySelector("h2")')
  assert ev('done===1')
  p.reload()
- p.locator('main button').tap()
+ p.locator('#gezeiten').tap()
  assert p.locator(':disabled').count()==10
  print('touch, swipe, restart, win, reload OK',flush=True)
  print(ev('''async()=>{
@@ -66,6 +66,6 @@ with sync_playwright() as tool:
  return {tries,loss,done}
 }'''))
  p.reload()
- p.locator('main button').tap()
+ p.locator('#gezeiten').tap()
  assert ev('done===12') and not errors,errors
  print('all OK')
