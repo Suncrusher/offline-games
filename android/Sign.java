@@ -9,7 +9,7 @@ class Sign {
  KeyStore k=KeyStore.getInstance("PKCS12");
  k.load(new FileInputStream("key.p12"),pass);
  ApkSigner.SignerConfig s=new ApkSigner.SignerConfig.Builder("game",(PrivateKey)k.getKey("game",pass),Collections.singletonList((X509Certificate)k.getCertificate("game"))).build();
- File out=new File("../Spielbucht-2.5.apk");
+ File out=new File("../Spielbucht-2.6.apk");
  new ApkSigner.Builder(Collections.singletonList(s)).setInputApk(new File("game.zip")).setOutputApk(out).build().sign();
  ApkVerifier.Result result=new ApkVerifier.Builder(out).build().verify();
  System.out.println("Verified "+result.isVerified()+result.getErrors());

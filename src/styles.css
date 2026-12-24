@@ -84,3 +84,68 @@ aside svg{width:96px;margin:auto}
  100%{transform:scale(.12) rotate(290deg);opacity:0}
 }
 @media(prefers-reduced-motion:reduce){.blocks .eddy{display:none}}
+
+/* Riffwacht: reserve the lower deck for the shop so targets stay put. */
+main.reefGame{max-width:650px;height:100vh;height:100dvh;min-height:540px;padding:max(6px,env(safe-area-inset-top)) 0 max(6px,env(safe-area-inset-bottom));display:grid;gap:5px;grid-template-rows:46px 46px minmax(170px,1fr) 44px 166px 48px auto;grid-template-columns:100%;font-size:17px}
+.reefGame button:not([hidden]){display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;min-width:44px;padding:5px 8px;font-weight:600}
+.reefGame nav{font-size:16px;gap:2px}
+.seaMark{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.reefTools{margin:0;font-size:16px}
+#reefHUD,#reefHUD span,#reefActions em{display:flex;align-items:center;gap:3px}
+#reefHUD{gap:10px;font-size:17px;color:#adf5ec}
+#reefHUD span:first-child{color:#ffa795}
+#reefHUD span:nth-child(2),#reefActions em{color:#ffe29b;font-style:normal;font-weight:bold}
+#reefView{max-height:none;min-height:0;display:flex;align-items:safe center;background:#052335}
+#reefField{flex:none;margin:auto}
+#reefField canvas{position:absolute;transform-origin:0 0}
+#reefField .pad{height:var(--cell);width:var(--cell);padding:0;border:none;box-shadow:none;background:none}
+#reefField .pad:before{content:"";position:absolute;z-index:-1;width:calc(var(--cell)*.87);height:calc(var(--cell)*.87);border-radius:50%;border:2px dashed currentColor;background:#092b41}
+#reefField .built:before{border-style:solid}
+#reefField .chosen{outline:none}
+#reefField .chosen:before{box-shadow:0 0 0 3px white}
+.seaTower{width:36px;height:36px;flex:none}
+.pad .seaTower{width:calc(var(--cell)*.83);height:calc(var(--cell)*.83)}
+#reefField small{right:3px;bottom:2px}
+#reefInfo{display:flex;align-items:center;justify-content:center;gap:5px;margin:0;font-size:16px}
+#reefActions{margin:0;width:100%;min-height:0;align-items:center;font-size:16px}
+#reefActions p{font-size:17px;max-width:29ch;line-height:1.45}
+#reefActions.shop{grid-template-rows:repeat(2,1fr);align-items:stretch;gap:5px}
+#reefActions.shop button{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:32px 18px 18px;gap:0;padding:3px;font-size:15px;line-height:1.1;background:linear-gradient(#205568,#0e394e);justify-items:center}
+#reefActions.shop button:disabled{opacity:.72}
+#reefActions.shop b,#reefActions.shop span{grid-column:1/-1}
+#reefActions.shop span{color:#bce7e5}
+#reefActions em{grid-area:1/2}
+#reefActions em svg{width:15px}
+.reefConfirm{max-width:min(92vw,390px);background:#103948;color:white;border:1px solid #5bbbad;border-radius:22px}
+.reefConfirm::backdrop{background:#021927cc}
+.reefConfirm p{font-size:17px}
+.reefConfirm form{display:flex;gap:6px;justify-content:center}
+.reefConfirm button:first-child{background:#a1f4df;color:#0a3344}
+@media(max-width:380px){
+ .reefGame nav,.reefTools,#reefHUD{font-size:15px}
+ .reefGame button:not([hidden]){padding:4px;gap:2px}
+ #reefHUD{gap:5px}
+ .seaMark{width:17px}
+}
+@media(max-width:340px){
+ #reefHUD span:last-child svg,.reefGame nav button svg{display:none}
+ .reefGame nav,.reefTools,#reefHUD,#reefInfo{font-size:14px}
+}
+@media(orientation:landscape) and (min-width:720px){
+ main.reefGame{max-width:1150px;min-height:373px;grid-template-columns:minmax(0,1fr) minmax(330px,35%);grid-template-rows:46px 46px minmax(40px,1fr) 166px 48px auto;column-gap:14px}
+ #reefView{grid-area:1/1/7/2}
+ .reefGame nav,.reefTools,#reefHUD{font-size:15px}
+ .reefGame button:not([hidden]){padding:4px}
+ #reefHUD{gap:4px}
+}
+
+#reefField button.pad{border-radius:50%;-webkit-tap-highlight-color:transparent}
+#reefField .pad:focus-visible{outline:2px solid white}
+#reefActions.reefDetail{display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:12px 6px}
+.reefDetail div{grid-column:1/-1;color:#c3eae6}
+.reefDetail b{color:#ffe299}
+#reefActions.reefDetail button{min-height:54px}
+.reefGame #reefInfo{line-height:1.2}
+@media(orientation:portrait) and (min-height:720px){
+ main.reefGame{grid-template-rows:46px 46px minmax(170px,1fr) 44px 166px 52px auto}
+}

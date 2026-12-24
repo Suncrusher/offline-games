@@ -1,10 +1,10 @@
-# Spielbucht 2.5
+# Spielbucht 2.6
 
 [Im Browser spielen](https://suncrusher.github.io/offline-games/) · [Android-Releases](https://github.com/Suncrusher/offline-games/releases)
 
 Sechs lokale Spiele für Android und Browser. Keine externen Inhalte, Konten, Datenbanken oder Werbung. Bedienung und Speicherformat stehen in [SPECS.md](docs/SPECS.md).
 
-Riffwacht bietet acht Karten mit 10 bis 25 Wellen, sechs Turmtypen und einem Schlussgegner. Lupe und doppeltes Tempo erleichtern lange Runden. Pause, Kartenmenü und Wellenende sichern die aktuelle Runde. „Fortsetzen“ lädt sie. Der Start einer anderen Karte ersetzt den Zwischenstand. Kartenfreischaltungen bleiben erhalten. [LAN-Entwurf](docs/LAN.md) beschreibt die geplante Erweiterung. Der Solomodus benötigt kein Netzwerk.
+Riffwacht bietet acht Karten mit 10 bis 25 Wellen, sechs Turmtypen und einem Schlussgegner. Lupe und doppeltes Tempo erleichtern lange Runden. Pause, Kartenmenü und Wellenende sichern die aktuelle Runde. „Fortsetzen“ lädt sie. Vor einem Neustart oder Kartenwechsel zeigt ein Dialog Karte und Welle an. Nur „Partie ersetzen“ verwirft den Zwischenstand. Im Hochformat dreht sich die Karte. Die Lupe erlaubt Verschieben. Kartenfreischaltungen bleiben erhalten. [LAN-Entwurf](docs/LAN.md) beschreibt die geplante Erweiterung. Der Solomodus benötigt kein Netzwerk.
 
 ## Browser und PWA
 
@@ -45,7 +45,7 @@ Build auf Linux x86_64 mit Java 21 inklusive keytool, Python 3, bash, curl, open
 
     bash build.sh
 
-Das Skript lädt beim ersten Lauf die festgelegten Versionen von AAPT2, Android-API-Stubs, ECJ, dx und apksig von Google und Maven Central nach ../kit. Es erzeugt ../Spielbucht-2.5.apk und prüft die Signatur. Für einen eigenen Build wird dort ein eigener Schlüssel generiert. ../kit/key.p12 und ../kit/password privat sichern, nie einchecken. Ausschließlich der bisherige Schlüssel erlaubt Updates der gelieferten APK. Für neue Releases versionCode erhöhen. Das Buildverfahren ist wiederholbar, Binärdateien sind durch Signatur und Zeitstempel nicht bytegleich.
+Das Skript lädt beim ersten Lauf die festgelegten Versionen von AAPT2, Android-API-Stubs, ECJ, dx und apksig von Google und Maven Central nach ../kit. Es erzeugt ../Spielbucht-2.6.apk und prüft die Signatur. Für einen eigenen Build wird dort ein eigener Schlüssel generiert. ../kit/key.p12 und ../kit/password privat sichern, nie einchecken. Ausschließlich der bisherige Schlüssel erlaubt Updates der gelieferten APK. Für neue Releases versionCode erhöhen. Das Buildverfahren ist wiederholbar, Binärdateien sind durch Signatur und Zeitstempel nicht bytegleich.
 
 ## Tests
 
@@ -62,6 +62,7 @@ Das Skript lädt beim ersten Lauf die festgelegten Versionen von AAPT2, Android-
     python3 tests/browser/test_kings.py
     python3 tests/browser/test_foundations.py
     python3 tests/browser/test_reef.py
+    python3 tests/browser/test_reef_layout.py
     node tests/simulation/test_reef.cjs
 
 Der separate Kerntest test_reef.cjs benötigt Node.js ab 18, keine zusätzlichen Pakete. test_reef.py prüft die Offline-PWA mit Maus und Touch und beschleunigt längere Wellen über den Bildtakt.
@@ -79,10 +80,10 @@ Für die normale Installation genügt die signierte APK. Zum Selbstbauen Ubuntu 
     git clone https://github.com/Suncrusher/offline-games.git
     cd offline-games
     bash build.sh
-    sha256sum ../Spielbucht-2.5.apk
+    sha256sum ../Spielbucht-2.6.apk
     explorer.exe ..
 
-Die APK aus dem übergeordneten Ordner auf das Telefon übertragen. Ein eigener Build ohne vorhandenes Schlüsselpaar ist separat signiert. Er kann die gelieferte App nicht aktualisieren. Zum Erhalt der Spielstände die vorhandene Installation und deren Daten behalten. Version 2.5 nutzt Paket de.spielbucht.puzzle und Versionscode 7.
+Die APK aus dem übergeordneten Ordner auf das Telefon übertragen. Ein eigener Build ohne vorhandenes Schlüsselpaar ist separat signiert. Er kann die gelieferte App nicht aktualisieren. Zum Erhalt der Spielstände die vorhandene Installation und deren Daten behalten. Version 2.6 nutzt Paket de.spielbucht.puzzle und Versionscode 8.
 
 ## GitHub Pages
 

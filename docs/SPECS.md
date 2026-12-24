@@ -12,7 +12,7 @@ Die vier neuen Spiele sichern jeweils die aktuelle Partie nach Aktionen. In Andr
 
 ## Riffwacht
 
-Die drei bisherigen Karten behalten Indizes, Wege und Bauplätze. reef.done enthält den höchsten Abschluss (0 bis 8). reef.state speichert einen einzelnen JSON-Zwischenstand der Simulation v2. Bauen, Wellenstart, Pause, Hintergrundwechsel und Wellenende sichern den Zustand. Fortsetzen einer laufenden Welle öffnet diese pausiert. Neue Karte oder Neustart ersetzt den Zwischenstand, ein Ergebnis löscht ihn.
+Die drei bisherigen Karten behalten Indizes, Wege und Bauplätze. reef.done enthält den höchsten Abschluss (0 bis 8). reef.state speichert einen einzelnen JSON-Zwischenstand der Simulation v2. Bauen, Wellenstart, Pause, Hintergrundwechsel und Wellenende sichern den Zustand. Fortsetzen einer laufenden Welle öffnet diese pausiert. Nur die ausdrückliche Bestätigung „Partie ersetzen“ verwirft beim Neustart oder Kartenwechsel den offenen Stand. Abbrechen ist die Vorauswahl und lässt die gespeicherten Daten unverändert. Ein Ergebnis löscht den Zwischenstand. Im Hochformat wird die Ansicht gedreht. Wegkoordinaten und Bauplatz-IDs bleiben gleich.
 
 Die acht Karten wachsen von 9 × 7 bis 14 × 11 Feldern. Sie umfassen 10, 12, 15, 18, 20, 22, 24 und 25 Wellen. Die letzte endet mit einem großen Gegner. Start mit sechs Leben und 100 Gold, ab Karte vier je 15 zusätzlich pro Karte. Gegner folgen den Pfeilen vom Strudel zum Leuchtturm. Durchbrüche kosten je ein Leben. Gegner bringen 5 bzw. 10 Gold, Zwischenwellen 20. Verkauf erstattet abgerundet 75 Prozent. Die Lupe öffnet einen verschiebbaren Ausschnitt. Tempo 2× ändert nur den Takt der Anzeige und Fortschaltung, keine Spielregeln.
 

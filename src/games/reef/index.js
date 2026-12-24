@@ -18,7 +18,7 @@
  }
  function stop(){cancelAnimationFrame(frame);frame=0;effects=[];elapsed=0}
  function menu(){
-  checkpoint();stop();state=null
+  observer?.disconnect();root.classList.remove("reefGame");checkpoint();stop();state=null
   root.innerHTML='<button onclick="home()">‹ Spielbucht</button><h1>Riffwacht</h1><strong>TOWER DEFENSE</strong><p>Verteidige den Leuchtturm gegen immer stärkere Wellen.</p>'+
    (saved?'<button class="hot" id="reefResume" onclick="active.resume()">Fortsetzen · '+R.maps[saved.map].name+' · Welle '+saved.wave+'</button>':'')+
    R.maps.map((m,i)=>'<button class="entry" '+(i>done?'disabled':'')+' onclick="active.start('+i+')"><div>'+(i<done?'✓':'0'+(i+1))+'</div><span>'+m.name+'<br><small>'+m.width+' × '+m.height+' · '+m.rounds+' Wellen'+'</small></span>'+(i>done?'–':'›')+'</button>').join('')+
@@ -61,10 +61,11 @@
   const [sx,sy]=xy(R.point(state.map,0))
   disk(c,sx,sy,34,'#ed8871');disk(c,sx,sy,26,'#552e49');disk(c,sx,sy,14,'#ffac82')
   const [x,y]=m.path[m.path.length-1].map(n=>n*100+50)
+  c.save();c.translate(x,y);if(innerHeight>innerWidth)c.rotate(-Math.PI/2);c.translate(-x,-y)
   disk(c,x,y,44,'#ffe89d50');disk(c,x,y,37,'#092c44')
   c.fillStyle='#fff3cd';c.fillRect(x-15,y-15,30,42)
   c.fillStyle='#ff7c67';c.fillRect(x-15,y,30,10);c.fillRect(x-21,y-22,42,8)
-  disk(c,x,y-27,12,'#ffd967')
+  disk(c,x,y-27,12,'#ffd967');c.restore()
  }
  function render(alpha=1){
   const c=ctx
@@ -149,11 +150,69 @@
    saved=JSON.parse(data)
   }catch(e){error=true}
  }
+ const marks={
+  maps:'M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2z M9 3v15m6-12v15',
+  restart:'M4 10a8 8 0 1 1 2 8 M4 4v6h6',
+  play:'M6 3l14 9-14 9z',pause:'M8 4v16m8-16v16',
+  zoom:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6M7 10h6M10 7v6',
+  speed:'M3 5l9 7-9 7zM12 5l9 7-9 7z',
+  build:'M5 12h14M12 5v14',upgrade:'M4 18l8-8 8 8M4 11l8-8 8 8',
+  sell:'M3 12h17l-5-5m5 5-5 5M8 5H3v14h5',
+  heart:'M12 21L3 12C-2 4 8 0 12 7C16 0 26 4 21 12Z',
+  gold:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 8l3 4-3 4-3-4z',
+  wave:'M2 9q5-5 10 0t10 0M2 16q5-5 10 0t10 0'
+ }
+ const icon=name=>'<svg class="seaMark" aria-hidden="true" viewBox="0 0 24 24"><path d="'+marks[name]+'"/></svg>'
+ const crests=[
+  '<path d="M9 36L32 5l23 31-18-7-5 17-5-17z"/><path fill="white" d="M32 7v19l-16 6z"/>',
+  '<path d="M7 29L16 14l7 9L32 3l9 20 7-9 9 15-25 18z"/><path fill="#edffff" d="M32 5l6 21-6 17-6-17z"/>',
+  '<path d="M14 29Q6 13 20 6l1 11Q35 2 35 6l-1 13L49 9q10 22-15 28z"/><circle cx="32" cy="32" r="15" fill="#a53f54"/><circle cx="30" cy="28" r="10" fill="#ffdc88"/><circle cx="27" cy="24" r="4" fill="white"/>',
+  '<path d="M29 3h19L36 21h16L20 49l7-20H12z"/><path fill="white" d="M31 6h10L22 24h-3z"/>',
+  '<g fill="#217679" stroke="currentColor" stroke-width="4"><circle cx="20" cy="30" r="12"/><circle cx="40" cy="17" r="13"/><circle cx="44" cy="39" r="8"/></g><path stroke="white" stroke-width="5" d="M14 29l4-5M33 16l5-6"/>',
+  '<path d="M9 19L23 5h18l14 14-23 28z"/><path fill="#a72c89" d="M9 19h46L32 47z"/><path fill="#ffbbef" d="M22 19L32 5l10 14-10 26z"/><path fill="white" d="M9 19L23 5h9L22 19z"/>'
+ ]
+ const art=i=>'<svg class="seaTower" aria-hidden="true" viewBox="0 0 64 64" fill="currentColor" style="color:'+R.types[i].color+'"><ellipse cx="32" cy="52" rx="28" ry="10" fill="#021724"/><path d="M7 43l25-9 25 9v9l-25 8-25-8z" fill="#236179"/><path d="M7 43l25 8 25-8-25-8z"/><path d="M13 43l5-19h28l5 19-19 5z" fill="#102d49"/>'+crests[i]+'<path d="M9 49l23 7 23-7" stroke="currentColor" fill="none" stroke-width="3"/></svg>'
+ let observer,confirming=false
+ function ask(i){
+  const d=document.createElement('dialog')
+  const old=state||saved
+  d.className='reefConfirm'
+  d.setAttribute('aria-labelledby','replaceTitle')
+  d.innerHTML='<h2 id="replaceTitle">Partie ersetzen?</h2><b>'+R.maps[old.map].name+' · Welle '+old.wave+'</b><p>Dein aktueller Spielstand geht verloren, wenn du '+R.maps[i].name+' neu startest. Freigeschaltete Karten bleiben erhalten.</p><form method="dialog"><button autofocus value="cancel">Abbrechen</button><button value="replace">Partie ersetzen</button></form>'
+  confirming=true
+  function finish(replace){
+   confirming=false;last=performance.now();d.remove()
+   if(replace)start(i,false,true)
+  }
+  d.oncancel=e=>{e.preventDefault();finish(false)}
+  d.querySelector('form').onsubmit=e=>{e.preventDefault();finish(e.submitter?.value==='replace')}
+  root.append(d);d.showModal()
+ }
+ function fit(){
+  const field=ui.field,view=field.parentElement,m=map()
+  const tall=innerHeight>innerWidth
+  if(field.dataset.tall!==String(tall)){
+   field.dataset.tall=String(tall);landscape();render()
+  }
+  const cols=tall?m.height:m.width,rows=tall?m.width:m.height
+  const size=field.classList.contains('zoom')?Math.max(56,view.clientWidth*1.5/cols):Math.min(view.clientWidth/cols,view.clientHeight/rows)
+  field.style.width=size*cols+'px';field.style.height=size*rows+'px'
+  field.style.setProperty('--cell',size+'px')
+  ctx.canvas.style.width=size*m.width+'px'
+  ctx.canvas.style.transform=tall?'translateX('+size*cols+'px) rotate(90deg)':'none'
+  ui.pads.forEach((b,i)=>{
+   const [x,y]=m.pads[i]
+   const clamp=(n,count)=>Math.max(22,Math.min(size*count-22,(n+.5)*size))
+   b.style.left=clamp(tall?m.height-1-y:x,cols)+'px'
+   b.style.top=clamp(tall?x:y,rows)+'px'
+  })
+ }
  function zoom(){
   const view=ui.field.parentElement,large=ui.field.classList.toggle('zoom')
-  ui.field.style.width=large?Math.max(view.clientWidth*1.5,map().width*48)+'px':'100%'
-  document.getElementById('reefZoom').textContent=large?'Übersicht':'Lupe'
-  if(!large){view.scrollTop=0;view.scrollLeft=0}
+  document.getElementById('reefZoom').innerHTML=icon(large?'maps':'zoom')+(large?'Übersicht':'Lupe')
+  fit()
+  view.scrollTop=0;view.scrollLeft=0
+  if(large&&selected>=0)ui.pads[selected].scrollIntoView({block:'center',inline:'center'})
  }
  function command(op,fields={}){
   if(!state)return
@@ -169,6 +228,7 @@
  }
  function loop(now){
   if(!state||state.phase!=='wave')return
+  if(confirming){frame=requestAnimationFrame(loop);return}
   elapsed+=speed*Math.max(0,Math.min(250,now-last));last=now
   while(elapsed>=50&&state.phase==='wave'){
    const events=R.step(state)
@@ -186,8 +246,11 @@
  }
  function hud(){
   const s=state
-  const text='♥ '+s.life+'　 ◈ '+s.gold+'　 Welle '+s.wave+' / '+map().rounds
-  if(ui.hud.textContent!==text)ui.hud.textContent=text
+  const text=[s.life,s.gold,s.wave].join('/')
+  if(ui.hud.dataset.value!==text){
+   ui.hud.dataset.value=text
+   ui.hud.innerHTML='<span aria-label="Leben '+s.life+'">'+icon('heart')+s.life+'</span><span aria-label="Gold '+s.gold+'">'+icon('gold')+s.gold+'</span><span>'+icon('wave')+'Welle '+s.wave+' / '+map().rounds+'</span>'
+  }
   const locked=s.phase==='paused'||R.end(s)
   for(const b of ui.actions.querySelectorAll('[data-price]'))b.disabled=locked||s.gold<Number(b.dataset.price)
  }
@@ -200,25 +263,25 @@
    b.className='pad'+(i===selected?' chosen':'')+(u?' built':'')
    b.style.color=u?R.types[u.kind].color:'#c2fff0'
    b.setAttribute('aria-label','Platz '+(i+1)+(u?' '+R.types[u.kind].name+' Stufe '+u.level:' frei'))
-   b.innerHTML=u?['➶','❄','◉','ϟ','○','◆'][u.kind]+'<small>'+u.level+'</small>':'+'
+   b.innerHTML=u?art(u.kind)+'<small>'+u.level+'</small>':icon('build')
   }
   const next=s.phase==='ready'?'wave':paused?'resume':'pause'
   let actions='',info=''
   ui.action.hidden=end
-  ui.action.textContent=paused?'Weiter':next==='wave'?'Welle '+(s.wave+1)+' starten':'Pause'
+  ui.action.innerHTML=icon(next==='pause'?'pause':'play')+(paused?'Weiter':next==='wave'?'Welle '+(s.wave+1)+' starten':'Pause')
   ui.action.onclick=()=>command(next)
   if(end){
    info=s.phase==='won'?'Leuchtturm gerettet!':'Leuchtturm gefallen'
-   actions='<button onclick="active.start('+s.map+')">Nochmal</button>'
-   actions+=s.phase==='won'&&s.map+1<R.maps.length?'<button class="hot" onclick="active.start('+(s.map+1)+')">Nächste Karte</button>':'<button class="hot" onclick="active.menu()">Karten</button>'
+   actions='<button onclick="active.start('+s.map+')">'+icon('restart')+'Nochmal</button>'
+   actions+=s.phase==='won'&&s.map+1<R.maps.length?'<button class="hot" onclick="active.start('+(s.map+1)+')">'+icon('maps')+'Nächste Karte</button>':'<button class="hot" onclick="active.menu()">'+icon('maps')+'Karten</button>'
   }else if(paused)info='Pause · Die Welle wartet auf dich.'
   else if(t){
    info=R.types[t.kind].name+' · Stufe '+t.level+' · '+R.types[t.kind].hint
-   actions=(t.level===3?'<button disabled>Maximalstufe</button>':'<button data-price="'+R.cost(t)+'" onclick="active.act(\'upgrade\')">Ausbau ◈ '+R.cost(t)+'</button>')+
-    '<button onclick="active.act(\'sell\')">Verkauf +'+R.refund(t)+'</button>'
+   actions=(t.level===3?'<button disabled>Maximalstufe</button>':'<button data-price="'+R.cost(t)+'" onclick="active.act(\'upgrade\')">'+icon('upgrade')+'Ausbau '+R.cost(t)+'</button>')+
+    '<button onclick="active.act(\'sell\')">'+icon('sell')+'Verkauf +'+R.refund(t)+'</button>'
   }else if(selected>=0){
    info='Turm für Platz '+(selected+1)+' wählen'
-   actions=R.types.map((d,i)=>'<button data-price="'+d.price+'" onclick="active.build('+i+')"><b style="color:'+d.color+'">'+d.name+'</b><br>'+['Schnell','Bremst','Fläche','Kette','Feld','Panzer'][i]+'<br>◈ '+d.price+'</button>').join('')
+   actions=R.types.map((d,i)=>'<button aria-label="'+d.name+' bauen, '+d.price+' Gold, '+d.hint+'" data-price="'+d.price+'" onclick="active.build('+i+')">'+art(i)+'<b>'+d.name+'</b><span>'+['Schnell','Bremst','Fläche','Kette','Bremsfeld','Panzer'][i]+'</span><em>'+icon('gold')+d.price+'</em></button>').join('')
   }else{
    info=s.phase==='ready'?(s.wave?'Welle geschafft · +20 Gold':'Verteidige den Leuchtturm'):'Die Gegner kommen!'
    actions='<p>Tippe auf + zum Bauen oder auf einen Turm zum Ausbauen und Verkaufen.</p>'
@@ -229,31 +292,41 @@
   }
   ui.actions.classList.toggle('shop',selected>=0&&!t&&!paused&&!end)
   ui.info.textContent=info
+  if(t&&!paused&&!end)ui.info.insertAdjacentHTML('afterbegin',art(t.kind))
+  ui.actions.classList.toggle('reefDetail',!!t&&!paused&&!end)
+  if(t&&!paused&&!end){
+   const damage=R.types[t.kind].damage*t.level
+   actions='<div>Schaden <b>'+damage+'</b> · Reichweite <b>'+String(R.radius(t)/100).replace('.',',')+' Felder</b></div>'+actions
+  }
   ui.actions.innerHTML=actions
   ui.warning.innerHTML=warning()
   hud()
  }
- function start(i,resume=false){
+ function start(i,resume=false,replace=false){
   if(!R.maps[i]||i>done)return
+  if(saved&&!resume&&!replace)return ask(i)
+  observer?.disconnect();root.classList.add("reefGame")
   stop();speed=1;state=resume?JSON.parse(JSON.stringify(saved)):R.create(i);selected=-1
   checkpoint()
-  root.innerHTML='<nav><button onclick="active.menu()">Karten</button><b>'+map().name+'</b><button onclick="active.restart()">Neustart</button></nav><div class="reefTools"><button id="reefZoom" onclick="active.zoom()">Lupe</button><b id="reefHUD"></b><button id="reefSpeed" onclick="active.fast()">1×</button></div><div id="reefView"><div id="reefField" style="--cols:'+map().width+'"><canvas width="'+(100*map().width)+'" height="'+(100*map().height)+'" aria-label="Vom roten Strudel zum Leuchtturm"></canvas>'+map().pads.map(([x,y],n)=>'<button style="left:'+((x+.5)/map().width*100)+'%;top:'+((y+.5)/map().height*100)+'%" onclick="active.pick('+n+')"></button>').join('')+'</div></div><div id="reefInfo" aria-live="polite"></div><div id="reefActions" class="bar"></div><button class="hot" id="reefWave"></button><div id="reefWarning"></div>'
+  root.innerHTML='<nav><button onclick="active.menu()">'+icon('maps')+'Karten</button><b>'+map().name+'</b><button onclick="active.restart()">'+icon('restart')+'Neustart</button></nav><div class="reefTools"><button id="reefZoom" onclick="active.zoom()">'+icon('zoom')+'Lupe</button><b id="reefHUD"></b><button id="reefSpeed" onclick="active.fast()" aria-label="Tempo ändern">'+icon('speed')+'1×</button></div><div id="reefView"><div id="reefField" style="--cols:'+map().width+'"><canvas width="'+(100*map().width)+'" height="'+(100*map().height)+'" aria-label="Vom roten Strudel zum Leuchtturm"></canvas>'+map().pads.map(([x,y],n)=>'<button style="left:'+((x+.5)/map().width*100)+'%;top:'+((y+.5)/map().height*100)+'%" onclick="active.pick('+n+')"></button>').join('')+'</div></div><div id="reefInfo" aria-live="polite"></div><div id="reefActions" class="bar"></div><button class="hot" id="reefWave"></button><div id="reefWarning"></div>'
   const get=id=>document.getElementById('reef'+id)
   ui={field:get('Field'),hud:get('HUD'),actions:get('Actions'),action:get('Wave'),info:get('Info'),warning:get('Warning'),pads:root.querySelectorAll('#reefField button')}
   ctx=root.querySelector('canvas').getContext('2d')
-  landscape();controls();render()
+  controls();fit()
+  observer=new ResizeObserver(fit);observer.observe(ui.field.parentElement)
  }
  function pick(i){
   if(!state||R.end(state)||state.phase==='paused')return
   selected=selected===i?-1:i;controls();render()
  }
- window.addEventListener('pagehide',()=>{if(state&&state.phase==='wave')command('pause')})
+ window.addEventListener('pagehide',()=>{if(!confirming&&state&&state.phase==='wave')command('pause')})
  document.addEventListener('visibilitychange',()=>{
-  if(document.hidden&&state&&state.phase==='wave')command('pause')
+  if(document.hidden&&!confirming&&state&&state.phase==='wave')command('pause')
  })
  games.push({id:'reef',title:'Riffwacht',type:'Tower Defense',art:()=>'♜ ≋',progress:()=>done+' / '+R.maps.length+' Karten',
   menu,start,pick,zoom,resume:()=>start(saved.map,true),
-  fast(){speed=3-speed;document.getElementById('reefSpeed').textContent=speed+'×'},
+  fast(){speed=3-speed;document.getElementById('reefSpeed').innerHTML=icon('speed')+speed+'×'},
   build:kind=>command('build',{kind,pad:selected}),
   act:op=>{if(tower())command(op,{id:tower().id})},restart:()=>start(state.map)})
 })()
+

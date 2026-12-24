@@ -39,7 +39,7 @@ def check(b,url,touch,width):
     assert p.locator('#reefActions button').first.is_disabled()
     action(1)
     assert '80' in hud()
-    hit('nav button',1)
+    hit('nav button',1);hit('dialog button',1)
     assert '100' in hud()
     pad(0);action(0);pad(1);action(2)
     assert p.evaluate('document.body.scrollWidth<=innerWidth')
@@ -57,7 +57,7 @@ def check(b,url,touch,width):
     wave()
     p.wait_for_timeout(300)
     assert field()!=still
-    hit('nav button',1)
+    hit('nav button',1);hit('dialog button',1)
     assert '0 / 10' in hud()
     # Advance the same requestAnimationFrame callback in 250 ms increments.
     p.evaluate("""()=>{
@@ -105,7 +105,7 @@ def check(b,url,touch,width):
     hit('#reef')
     assert p.locator('.entry:disabled').count()==6
     p.evaluate('localStorage["reef.done"]="7"')
-    p.reload();hit('#reef');hit('.entry',7)
+    p.reload();hit('#reef');hit('.entry',7);hit('dialog button',1)
     assert 'Tiefenkrone' in p.locator('nav').inner_text()
     assert '0 / 25' in hud() and p.locator('.pad').count()==14
     hit('#reefZoom')
@@ -135,3 +135,4 @@ if __name__=='__main__':
         browser=t.chromium.launch(executable_path=os.getenv('CHROMIUM'),args=['--no-sandbox'])
         for touch,width in [(True,320),(False,1024)]:
             check(browser,f'http://127.0.0.1:{server.server_port}/offline-games/',touch,width)
+
