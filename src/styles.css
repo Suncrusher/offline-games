@@ -149,3 +149,5 @@ main.reefGame{max-width:650px;height:100vh;height:100dvh;min-height:540px;paddin
 @media(orientation:portrait) and (min-height:720px){
  main.reefGame{grid-template-rows:46px 46px minmax(170px,1fr) 44px 166px 52px auto}
 }
+.reefFooter{display:flex;gap:8px;justify-content:center}
+#reefAudio{flex:0 0 90px;color:#a2f5de;font-size:16px}

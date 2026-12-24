@@ -16,7 +16,7 @@
    error=false
   }catch(e){error=true}
  }
- function stop(){cancelAnimationFrame(frame);frame=0;effects=[];elapsed=0}
+ function stop(){reefSound.silence();cancelAnimationFrame(frame);frame=0;effects=[];elapsed=0}
  function menu(){
   observer?.disconnect();root.classList.remove("reefGame");checkpoint();stop();state=null
   root.innerHTML='<button onclick="home()">‹ Spielbucht</button><h1>Riffwacht</h1><strong>TOWER DEFENSE</strong><p>Verteidige den Leuchtturm gegen immer stärkere Wellen.</p>'+
@@ -179,7 +179,7 @@
   d.className='reefConfirm'
   d.setAttribute('aria-labelledby','replaceTitle')
   d.innerHTML='<h2 id="replaceTitle">Partie ersetzen?</h2><b>'+R.maps[old.map].name+' · Welle '+old.wave+'</b><p>Dein aktueller Spielstand geht verloren, wenn du '+R.maps[i].name+' neu startest. Freigeschaltete Karten bleiben erhalten.</p><form method="dialog"><button autofocus value="cancel">Abbrechen</button><button value="replace">Partie ersetzen</button></form>'
-  confirming=true
+  reefSound.silence();confirming=true
   function finish(replace){
    confirming=false;last=performance.now();d.remove()
    if(replace)start(i,false,true)
@@ -216,10 +216,12 @@
  }
  function command(op,fields={}){
   if(!state)return
+  reefSound.unlock()
   const ok=R.command(state,{tick:state.tick,seq:state.seq+1,op,...fields})
   if(!ok)return
   checkpoint()
   if(op==='pause')stop()
+  if(['wave','build','upgrade'].includes(op))reefSound.play(op)
   if(op==='wave'||op==='resume'){
    selected=-1;last=performance.now();elapsed=0;frame=requestAnimationFrame(loop)
   }
@@ -232,6 +234,7 @@
   elapsed+=speed*Math.max(0,Math.min(250,now-last));last=now
   while(elapsed>=50&&state.phase==='wave'){
    const events=R.step(state)
+   if(state.phase==='wave')reefSound.events(events)
    elapsed-=50
    effects=effects.filter(e=>state.tick-e.tick<7)
    if(!quiet.matches)for(const e of events)if(e.to)effects.push({...e,tick:state.tick})
@@ -239,7 +242,7 @@
    hud()
   }
   if(state.phase!=='wave'){
-   checkpoint();stop();selected=-1;controls();render();return
+   checkpoint();stop();reefSound.play(state.phase);selected=-1;controls();render();return
   }
   render(elapsed/50)
   frame=requestAnimationFrame(loop)
@@ -305,14 +308,15 @@
  function start(i,resume=false,replace=false){
   if(!R.maps[i]||i>done)return
   if(saved&&!resume&&!replace)return ask(i)
+  reefSound.unlock()
   observer?.disconnect();root.classList.add("reefGame")
   stop();speed=1;state=resume?JSON.parse(JSON.stringify(saved)):R.create(i);selected=-1
   checkpoint()
-  root.innerHTML='<nav><button onclick="active.menu()">'+icon('maps')+'Karten</button><b>'+map().name+'</b><button onclick="active.restart()">'+icon('restart')+'Neustart</button></nav><div class="reefTools"><button id="reefZoom" onclick="active.zoom()">'+icon('zoom')+'Lupe</button><b id="reefHUD"></b><button id="reefSpeed" onclick="active.fast()" aria-label="Tempo ändern">'+icon('speed')+'1×</button></div><div id="reefView"><div id="reefField" style="--cols:'+map().width+'"><canvas width="'+(100*map().width)+'" height="'+(100*map().height)+'" aria-label="Vom roten Strudel zum Leuchtturm"></canvas>'+map().pads.map(([x,y],n)=>'<button style="left:'+((x+.5)/map().width*100)+'%;top:'+((y+.5)/map().height*100)+'%" onclick="active.pick('+n+')"></button>').join('')+'</div></div><div id="reefInfo" aria-live="polite"></div><div id="reefActions" class="bar"></div><button class="hot" id="reefWave"></button><div id="reefWarning"></div>'
+  root.innerHTML='<nav><button onclick="active.menu()">'+icon('maps')+'Karten</button><b>'+map().name+'</b><button onclick="active.restart()">'+icon('restart')+'Neustart</button></nav><div class="reefTools"><button id="reefZoom" onclick="active.zoom()">'+icon('zoom')+'Lupe</button><b id="reefHUD"></b><button id="reefSpeed" onclick="active.fast()" aria-label="Tempo ändern">'+icon('speed')+'1×</button></div><div id="reefView"><div id="reefField" style="--cols:'+map().width+'"><canvas width="'+(100*map().width)+'" height="'+(100*map().height)+'" aria-label="Vom roten Strudel zum Leuchtturm"></canvas>'+map().pads.map(([x,y],n)=>'<button style="left:'+((x+.5)/map().width*100)+'%;top:'+((y+.5)/map().height*100)+'%" onclick="active.pick('+n+')"></button>').join('')+'</div></div><div id="reefInfo" aria-live="polite"></div><div id="reefActions" class="bar"></div><div class="reefFooter"><button class="hot" id="reefWave"></button><button id="reefAudio" onclick="active.sound()"></button></div><div id="reefWarning"></div>'
   const get=id=>document.getElementById('reef'+id)
   ui={field:get('Field'),hud:get('HUD'),actions:get('Actions'),action:get('Wave'),info:get('Info'),warning:get('Warning'),pads:root.querySelectorAll('#reefField button')}
   ctx=root.querySelector('canvas').getContext('2d')
-  controls();fit()
+  reefSound.draw();controls();fit()
   observer=new ResizeObserver(fit);observer.observe(ui.field.parentElement)
  }
  function pick(i){
@@ -324,7 +328,7 @@
   if(document.hidden&&!confirming&&state&&state.phase==='wave')command('pause')
  })
  games.push({id:'reef',title:'Riffwacht',type:'Tower Defense',art:()=>'♜ ≋',progress:()=>done+' / '+R.maps.length+' Karten',
-  menu,start,pick,zoom,resume:()=>start(saved.map,true),
+  menu,start,pick,zoom,sound:reefSound.cycle,resume:()=>start(saved.map,true),
   fast(){speed=3-speed;document.getElementById('reefSpeed').innerHTML=icon('speed')+speed+'×'},
   build:kind=>command('build',{kind,pad:selected}),
   act:op=>{if(tower())command(op,{id:tower().id})},restart:()=>start(state.map)})

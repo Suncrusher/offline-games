@@ -1,4 +1,4 @@
-# Spielbucht 2.6
+# Spielbucht 2.7
 
 [Im Browser spielen](https://suncrusher.github.io/offline-games/) · [Android-Releases](https://github.com/Suncrusher/offline-games/releases)
 
@@ -45,7 +45,7 @@ Build auf Linux x86_64 mit Java 21 inklusive keytool, Python 3, bash, curl, open
 
     bash build.sh
 
-Das Skript lädt beim ersten Lauf die festgelegten Versionen von AAPT2, Android-API-Stubs, ECJ, dx und apksig von Google und Maven Central nach ../kit. Es erzeugt ../Spielbucht-2.6.apk und prüft die Signatur. Für einen eigenen Build wird dort ein eigener Schlüssel generiert. ../kit/key.p12 und ../kit/password privat sichern, nie einchecken. Ausschließlich der bisherige Schlüssel erlaubt Updates der gelieferten APK. Für neue Releases versionCode erhöhen. Das Buildverfahren ist wiederholbar, Binärdateien sind durch Signatur und Zeitstempel nicht bytegleich.
+Das Skript lädt beim ersten Lauf die festgelegten Versionen von AAPT2, Android-API-Stubs, ECJ, dx und apksig von Google und Maven Central nach ../kit. Es erzeugt ../Spielbucht-2.7.apk und prüft die Signatur. Für einen eigenen Build wird dort ein eigener Schlüssel generiert. ../kit/key.p12 und ../kit/password privat sichern, nie einchecken. Ausschließlich der bisherige Schlüssel erlaubt Updates der gelieferten APK. Für neue Releases versionCode erhöhen. Das Buildverfahren ist wiederholbar, Binärdateien sind durch Signatur und Zeitstempel nicht bytegleich.
 
 ## Tests
 
@@ -80,10 +80,10 @@ Für die normale Installation genügt die signierte APK. Zum Selbstbauen Ubuntu 
     git clone https://github.com/Suncrusher/offline-games.git
     cd offline-games
     bash build.sh
-    sha256sum ../Spielbucht-2.6.apk
+    sha256sum ../Spielbucht-2.7.apk
     explorer.exe ..
 
-Die APK aus dem übergeordneten Ordner auf das Telefon übertragen. Ein eigener Build ohne vorhandenes Schlüsselpaar ist separat signiert. Er kann die gelieferte App nicht aktualisieren. Zum Erhalt der Spielstände die vorhandene Installation und deren Daten behalten. Version 2.6 nutzt Paket de.spielbucht.puzzle und Versionscode 8.
+Die APK aus dem übergeordneten Ordner auf das Telefon übertragen. Ein eigener Build ohne vorhandenes Schlüsselpaar ist separat signiert. Er kann die gelieferte App nicht aktualisieren. Zum Erhalt der Spielstände die vorhandene Installation und deren Daten behalten. Version 2.7 nutzt Paket de.spielbucht.puzzle und Versionscode 9.
 
 ## GitHub Pages
 
@@ -102,3 +102,11 @@ Optionaler lokaler HTTPS-Test mit Playwright und eigenem Testzertifikat für die
 ## App-Icon
 
 Der editierbare Generator tools/app_icons.py zeichnet die vier Spielsteine in Python ohne zusätzliche Pakete. pwa.py erzeugt PNGs für Browser, Apple und die maskierbare PWA. build.sh erzeugt Android-Ressourcen in fünf Dichten und ein adaptives Icon mit getrennten Ebenen. Die generierten Bilder gehören in die Build-Ausgabe.
+
+## Sound in Riffwacht
+
+Der Lautsprecher neben der Wellentaste schaltet von 25 % auf Aus, 10 %, 50 % und wieder 25 %. Der Wert bleibt auf dem Gerät gespeichert. Ein pausiertes oder neu geladenes Spiel bleibt still, bis neue Aktionen stattfinden.
+
+Die 13 kurzen MP3-Clips in `src/games/reef/clips.json` wurden mit Sound erzeugt, geschnitten und als Base64 gespeichert. Der Build bettet sie in die lokale HTML-Datei ein. Die APK und der Service Worker enthalten damit alle Effekte. Die Web Audio API spielt nur aufgezeichnete Clips ab. Der Simulationstakt bleibt unabhängig.
+
+    python3 tests/browser/test_reef_audio.py
