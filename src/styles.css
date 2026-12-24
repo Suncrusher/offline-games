@@ -151,3 +151,10 @@ main.reefGame{max-width:650px;height:100vh;height:100dvh;min-height:540px;paddin
 }
 .reefFooter{display:flex;gap:8px;justify-content:center}
 #reefAudio{flex:0 0 90px;color:#a2f5de;font-size:16px}
+
+/* Klondike uses normal document scrolling, even for long runs. */
+main.solitaire{align-self:flex-start;max-width:540px;padding:max(8px,env(safe-area-inset-top)) 0 max(14px,env(safe-area-inset-bottom))}
+.solitaire .piles{margin:10px 0 0}
+.solitaire .note{margin:16px 0 6px}
+.solitaire p{font-size:15px;line-height:1.45;margin:6px auto;max-width:48ch}
+.solitaire .piles>div{display:flow-root}

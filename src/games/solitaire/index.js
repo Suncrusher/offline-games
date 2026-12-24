@@ -94,6 +94,9 @@
    return j<s.hidden[i]?'<div class="card back" style="'+offset+'"></div>':card(i,j).replace('margin-top:0px',offset)
   }).join(''))+'</div>').join('')
   paint(row+'<div class="piles">'+cols+'</div>',s.end||(sel?name(piles[sel[0]][sel[1]])+' gewählt · Ziel antippen':count+' / 52 abgelegt'),'Doppelklick oder Doppeltipp legt eine freie Karte oben ab. Für andere Züge Karte und Ziel antippen. Absteigend mit Farbwechsel, König auf freie Spalte. Oben je Farbe ab Ass aufbauen. Links eine Karte ziehen oder Stapel umdrehen.')
+  if(!root.classList.contains("solitaire"))window.scrollTo(0,0)
+  root.classList.add("solitaire")
+  root.querySelector(".piles + .piles").after(root.querySelector(".note"))
   if(count===52)finish(celebrate)
  }
  return {draw,tap,deal}
