@@ -2,7 +2,7 @@ name: Spielbucht Release
 on:
   push:
     branches: [main]
-    paths: ['docs/releases/2.6.md']
+    paths: ['docs/releases/2.7.md']
   workflow_dispatch:
 
 permissions: {}
@@ -16,15 +16,15 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Check locally signed installer and publish v2.6
+      - name: Check locally signed installer and publish v2.7
         env:
           GH_TOKEN: ${{ github.token }}
-          BLOB: 36af63e7968882635994783896f46b6bebe5d9791954fbd30ae38f8f79e49a26
-          SHA256: 0e3cd2ad6f67487cb450114a1d05a5d493ab21ea07472331cd02cc6ca8029b61
+          BLOB: 308ba9f5dc36ea7593a5a6211580d8b91a52d0a9ae7f09f491d5d046792c642c
+          SHA256: 203f466f7354392ff481193b3c763df09a7969545fb7c0d129396e90c089b4bc
         shell: bash
         run: |
           set -euo pipefail
-          apk=Spielbucht-2.6.apk
+          apk=Spielbucht-2.7.apk
           gh api "repos/$GITHUB_REPOSITORY/git/blobs/$BLOB" --jq .content | base64 --decode > "$apk"
           echo "$SHA256  $apk" > SHA256SUMS
           sha256sum --check SHA256SUMS
@@ -33,10 +33,10 @@ jobs:
           cat "$RUNNER_TEMP/certs"
           keytool -printcert -jarfile "$apk" | tr -d ':' | tr 'A-F' 'a-f' | grep -F '7493557d6cddde51fd973fb4b947fe6fd7d4783e9fe63e1a041b835ce91717e1'
           "$(dirname "$sdk")/aapt" dump badging "$apk" > "$RUNNER_TEMP/package"
-          grep -F "package: name='de.spielbucht.puzzle' versionCode='8' versionName='2.6'" "$RUNNER_TEMP/package"
+          grep -F "package: name='de.spielbucht.puzzle' versionCode='9' versionName='2.7'" "$RUNNER_TEMP/package"
           python3 assemble.py
           unzip -p "$apk" assets/index.html | cmp - assets/index.html
           node tests/simulation/test_reef.cjs
-          gh release create v2.6 "$apk" SHA256SUMS --target "$GITHUB_SHA" --title 'Spielbucht 2.6 – Riffwacht im Hochformat' --notes-file docs/releases/2.6.md
-          gh release download v2.6 --pattern "$apk" --dir "$RUNNER_TEMP"
+          gh release create v2.7 "$apk" SHA256SUMS --target "$GITHUB_SHA" --title 'Spielbucht 2.7 – Riffwacht mit Sound und neues Solitaire-Layout' --notes-file docs/releases/2.7.md
+          gh release download v2.7 --pattern "$apk" --dir "$RUNNER_TEMP"
           cmp "$apk" "$RUNNER_TEMP/$apk"
