@@ -15,15 +15,38 @@
   if(s.a.every((n,i)=>n===s.answer[i]))s.end='Gelöst!'
   draw()
  }
- function draw(){
-  let cells=s.a.map((v,i)=>{
-   let x=i%9,y=Math.floor(i/9)
-   let bg=i===k?'#fbda8a':s.base[i]?'#285164':'#103446'
-   let color=v&&v!==s.answer[i]?'#fc6265':k===i?'#092638':s.base[i]?'white':'#80f4d2'
-   return '<button '+(s.base[i]?'disabled':'')+' style="opacity:1;border-radius:2px;background:'+bg+';color:'+color+';border-right:'+(x%3===2?2:0)+'px solid #689599;border-bottom:'+(y%3===2?2:0)+'px solid #689599" onclick="active.select('+i+')">'+(v||'')+'</button>'
-  }).join('')
-  paint('<div class="mat" style="grid-template-columns:repeat(9,1fr);gap:1px">'+cells+'</div><div class="bar">'+range(9).map(i=>'<button onclick="active.enter('+(i+1)+')">'+(i+1)+'</button>').join('')+'</div><button onclick="active.enter(0)">Löschen</button>',s.end||s.a.filter((n,i)=>n===s.answer[i]).length+' / 81 richtig','Jede Zahl einmal pro Reihe, Spalte und 3×3-Block. Rote Zahlen kannst du korrigieren.')
+ function select(index){
+  k=index
+  const value=s.a[k]
+  root.querySelectorAll('.sudokuGrid button').forEach((cell,i)=>{
+   const aligned=i%9===k%9||Math.floor(i/9)===Math.floor(k/9)
+   cell.classList.toggle('axis',aligned)
+   cell.classList.toggle('same',!!value&&s.a[i]===value)
+   cell.setAttribute('aria-pressed',String(i===k))
+  })
  }
- return {draw,enter,select(i){k=i;draw()},key(e){if(/^[1-9]$/.test(e.key))enter(+e.key);if(e.key==='Backspace')enter(0)}}
+ function draw(){
+  const cells=s.a.map((v,i)=>{
+   const row=Math.floor(i/9)+1,col=i%9+1
+   const fixed=!!s.base[i],wrong=v&&v!==s.answer[i]
+   const label='Zeile '+row+', Spalte '+col+', '+(v||'leer')+(fixed?', Vorgabe':wrong?', falsch':'')
+   return '<button class="'+(fixed?'given':wrong?'wrong':'input')+'" aria-label="'+label+'" onclick="active.select('+i+')">'+(v||'')+'</button>'
+  }).join('')
+  paint('<div class="mat sudokuGrid">'+cells+'</div><div class="bar">'+range(9).map(i=>'<button onclick="active.enter('+(i+1)+')">'+(i+1)+'</button>').join('')+'</div><button onclick="active.enter(0)">Löschen</button>',s.end||s.a.filter((n,i)=>n===s.answer[i]).length+' / 81 richtig','Jede Zahl einmal pro Reihe, Spalte und 3×3-Block. Gleiche Zahlen leuchten auf. Weiße Vorgaben bleiben fest. Rot unterstrichene Zahlen kannst du korrigieren.')
+  select(k)
+ }
+ return {draw,enter,select,key(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return
+  const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-9,ArrowDown:9}[e.key]
+  if(delta){
+   e.preventDefault()
+   const n=k+delta
+   if(n>=0&&n<81&&(Math.abs(delta)===9||Math.floor(n/9)===Math.floor(k/9))){
+    select(n)
+    root.querySelectorAll('.sudokuGrid button')[n].focus({preventScroll:true})
+   }
+   return
+  }
+  if(/^[1-9]$/.test(e.key))enter(+e.key);if(e.key==='Backspace')enter(0)}}
  })
 })()

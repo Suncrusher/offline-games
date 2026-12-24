@@ -1,4 +1,4 @@
-# Spielbucht 2.7
+# Spielbucht 2.8
 
 [Im Browser spielen](https://suncrusher.github.io/offline-games/) · [Android-Releases](https://github.com/Suncrusher/offline-games/releases)
 
@@ -45,7 +45,7 @@ Build auf Linux x86_64 mit Java 21 inklusive keytool, Python 3, bash, curl, open
 
     bash build.sh
 
-Das Skript lädt beim ersten Lauf die festgelegten Versionen von AAPT2, Android-API-Stubs, ECJ, dx und apksig von Google und Maven Central nach ../kit. Es erzeugt ../Spielbucht-2.7.apk und prüft die Signatur. Für einen eigenen Build wird dort ein eigener Schlüssel generiert. ../kit/key.p12 und ../kit/password privat sichern, nie einchecken. Ausschließlich der bisherige Schlüssel erlaubt Updates der gelieferten APK. Für neue Releases versionCode erhöhen. Das Buildverfahren ist wiederholbar, Binärdateien sind durch Signatur und Zeitstempel nicht bytegleich.
+Das Skript lädt beim ersten Lauf die festgelegten Versionen von AAPT2, Android-API-Stubs, ECJ, dx und apksig von Google und Maven Central nach ../kit. Es erzeugt ../Spielbucht-2.8.apk und prüft die Signatur. Für einen eigenen Build wird dort ein eigener Schlüssel generiert. ../kit/key.p12 und ../kit/password privat sichern, nie einchecken. Ausschließlich der bisherige Schlüssel erlaubt Updates der gelieferten APK. Für neue Releases versionCode erhöhen. Das Buildverfahren ist wiederholbar, Binärdateien sind durch Signatur und Zeitstempel nicht bytegleich.
 
 ## Tests
 
@@ -80,10 +80,10 @@ Für die normale Installation genügt die signierte APK. Zum Selbstbauen Ubuntu 
     git clone https://github.com/Suncrusher/offline-games.git
     cd offline-games
     bash build.sh
-    sha256sum ../Spielbucht-2.7.apk
+    sha256sum ../Spielbucht-2.8.apk
     explorer.exe ..
 
-Die APK aus dem übergeordneten Ordner auf das Telefon übertragen. Ein eigener Build ohne vorhandenes Schlüsselpaar ist separat signiert. Er kann die gelieferte App nicht aktualisieren. Zum Erhalt der Spielstände die vorhandene Installation und deren Daten behalten. Version 2.7 nutzt Paket de.spielbucht.puzzle und Versionscode 9.
+Die APK aus dem übergeordneten Ordner auf das Telefon übertragen. Ein eigener Build ohne vorhandenes Schlüsselpaar ist separat signiert. Er kann die gelieferte App nicht aktualisieren. Zum Erhalt der Spielstände die vorhandene Installation und deren Daten behalten. Version 2.8 nutzt Paket de.spielbucht.puzzle und Versionscode 10.
 
 ## GitHub Pages
 
