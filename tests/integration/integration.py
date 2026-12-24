@@ -65,7 +65,7 @@ with sync_playwright() as t:
  state=dict(cols=[[12],[24,23],[],[],[],[],[]],hidden=[0]*7,deck=[],waste=[],bases=[[] for i in range(4)])
  state['cols'][1]=[24,10]
  open_game('cards',state)
- p.locator('.piles:nth-of-type(3) button').nth(1).tap(position=dict(x=10,y=10));tap('.piles:nth-of-type(3) button',0)
+ p.locator('.piles + .piles button').nth(1).tap(position=dict(x=10,y=10));tap('.piles + .piles button',0)
  assert get('cards')['cols'][0]==[12,24,10]
  state.update(cols=[[],[],[],[],[],[],[]],waste=[51],bases=[list(range(i*13,i*13+13-(i==3))) for i in range(4)])
  open_game('cards',state)
