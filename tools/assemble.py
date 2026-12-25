@@ -3,6 +3,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = [
     'src/shared/common.js',
+    'src/shared/local.js',
     'src/shared/celebrate.js',
     'src/games/gezeiten/index.js',
     'src/games/blocks/index.js',
@@ -14,6 +15,8 @@ MODULES = [
     'src/games/reef/index.js',
     'src/games/pearls/core.js',
     'src/games/pearls/index.js',
+    'src/games/four/core.js',
+    'src/games/four/index.js',
 ]
 files = [ROOT / name for name in MODULES]
 shell = (ROOT / 'src/shell.html').read_text(encoding='utf-8')
