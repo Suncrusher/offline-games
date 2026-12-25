@@ -14,6 +14,7 @@
   s.a[k]=v
   if(s.a.every((n,i)=>n===s.answer[i]))s.end='Gelöst!'
   draw()
+  if(s.end)celebrate('digits',root.querySelector('.sudokuGrid'))
  }
  function select(index){
   k=index
@@ -30,7 +31,7 @@
    const row=Math.floor(i/9)+1,col=i%9+1
    const fixed=!!s.base[i],wrong=v&&v!==s.answer[i]
    const label='Zeile '+row+', Spalte '+col+', '+(v||'leer')+(fixed?', Vorgabe':wrong?', falsch':'')
-   return '<button class="'+(fixed?'given':wrong?'wrong':'input')+'" aria-label="'+label+'" onclick="active.select('+i+')">'+(v||'')+'</button>'
+   return '<button data-index="'+i+'" class="'+(fixed?'given':wrong?'wrong':'input')+'" aria-label="'+label+'" onclick="active.select('+i+')">'+(v||'')+'</button>'
   }).join('')
   paint('<div class="mat sudokuGrid">'+cells+'</div><div class="bar">'+range(9).map(i=>'<button onclick="active.enter('+(i+1)+')">'+(i+1)+'</button>').join('')+'</div><button onclick="active.enter(0)">Löschen</button>',s.end||s.a.filter((n,i)=>n===s.answer[i]).length+' / 81 richtig','Jede Zahl einmal pro Reihe, Spalte und 3×3-Block. Gleiche Zahlen leuchten auf. Weiße Vorgaben bleiben fest. Rot unterstrichene Zahlen kannst du korrigieren.')
   select(k)

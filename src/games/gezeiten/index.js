@@ -202,6 +202,7 @@ async function play(a,b){
  }
  if(win||!moves){
  root.innerHTML='<aside>'+icon(win?2:1)+'</aside><h2>'+(win?(level===11?'Alle Level geschafft!':'Level '+(level+1)+' geschafft!'):'Keine Züge mehr')+'</h2>'+warning()+'<button onclick="active.menu()">Levelauswahl</button> '+(win&&level===11?'':'<button class=hot onclick="active.start('+(level+Number(win))+')">'+(win?'Weiter':'Noch einmal')+'</button>')
+ if(win)celebrate('tide',root)
  return
  }
  if(!possible()){fresh();draw('Keine Züge möglich · neues Feld')}

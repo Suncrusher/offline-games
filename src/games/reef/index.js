@@ -242,7 +242,9 @@
    hud()
   }
   if(state.phase!=='wave'){
-   checkpoint();stop();reefSound.play(state.phase);selected=-1;controls();render();return
+   checkpoint();stop();reefSound.play(state.phase);selected=-1;controls();render()
+   if(state.phase==='won')celebrate('beacon',ui.field.parentElement)
+   return
   }
   render(elapsed/50)
   frame=requestAnimationFrame(loop)

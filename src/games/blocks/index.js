@@ -20,6 +20,7 @@ moduleGame('blocks','Block-Puzzle','10 Linien','▟ ▚',()=>({a:Array(64).fill(
   if(s.lines>=10)s.end='Gewonnen!'
   else if(k<0)s.end='Kein Platz mehr'
   draw() // paint() saves the completed board before the first animation frame.
+  if(s.end==='Gewonnen!'||(!s.end&&s.lines>=5&&s.lines-full.length<5))celebrate('bricks',root.querySelector('.blocks'))
   if(!cleared.size||matchMedia('(prefers-reduced-motion: reduce)').matches)return
   const cells=root.querySelector('.mat').children
   for(const [j,v] of cleared){

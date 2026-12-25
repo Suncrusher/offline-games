@@ -170,3 +170,31 @@ main.solitaire{align-self:flex-start;max-width:540px;padding:max(8px,env(safe-ar
 .sudokuGrid .wrong{color:#ffb5b5;text-decoration:underline 2px;text-underline-offset:2px}
 .sudokuGrid .wrong[aria-pressed=true]{color:#8c1832}
 .sudokuGrid button:focus-visible{outline:2px dotted white;outline-offset:-4px}
+
+.celebration{position:absolute!important;inset:0;z-index:8;pointer-events:none;overflow:hidden;display:grid;place-items:center;aspect-ratio:auto;border-radius:inherit;box-shadow:inset 0 0 0 4px #ffdf82,inset 0 0 32px #ffbf4866;animation:awardFade 2.1s both}
+.celebration i{position:absolute;display:block;font:700 28px system-ui;color:#ffe175;text-shadow:0 1px 5px #052b44;transform:rotate(var(--angle)) translateY(-65px);animation:awardBurst 1.2s var(--lag) both}
+.celebration.digits i{animation-delay:calc(760ms + var(--lag));font-size:21px}
+.celebration.tide i{color:#8affdd;animation-name:awardSurf}
+.celebration.beacon{background:radial-gradient(circle,#fff7a055,transparent 65%)}
+.celebration.beacon i{width:45%;height:9%;transform-origin:left center;left:50%;background:linear-gradient(90deg,#fff7af,transparent);clip-path:polygon(0 50%,100% 0,100% 100%);animation-name:awardBeam;transform:rotate(var(--angle))}
+.celebration.bricks i{font-size:44px;color:#7affd0;animation-name:awardBlocks}
+.celebration.bricks i:nth-child(even){color:#ffbb79}
+.celebration.pearlsGlow i{border-radius:50%;background:#8ce6ff;color:white;box-shadow:0 0 15px #76ffde;animation-name:awardSpiral}
+.mergePrize{animation:awardTile 1.25s both}
+@keyframes awardFade{0%,75%{opacity:1}100%{opacity:0}}
+@keyframes awardBurst{0%{transform:rotate(var(--angle)) translateY(0) scale(.1)}65%{opacity:1}100%{transform:rotate(var(--angle)) translateY(-145px);opacity:0}}
+@keyframes awardBeam{from{transform:rotate(var(--angle)) scaleX(.1)}to{transform:rotate(calc(var(--angle) + 165deg)) scaleX(1.5);opacity:0}}
+@keyframes awardSurf{from{transform:rotate(var(--angle)) translateY(-120px)}to{transform:rotate(calc(var(--angle) + 140deg)) translateY(-36px) scale(1.6)}}
+@keyframes awardBlocks{from{transform:translateY(150px)}to{transform:translateY(-160px) rotate(180deg)}}
+@keyframes awardSpiral{from{transform:rotate(var(--angle)) translateY(-8px)}to{transform:rotate(calc(var(--angle) + 240deg)) translateY(-155px);opacity:0}}
+@keyframes awardTile{40%{transform:scale(1.3);box-shadow:0 0 30px gold}}
+@media(prefers-reduced-motion:reduce){
+ .celebration,.celebration i,.mergePrize{animation:none}
+ .celebration i{display:none}
+ .celebration:after{content:'✦  ✦  ✦';font-size:24px;color:#ffe07e;background:#073248;position:absolute;top:0;border-radius:0 0 15px 15px;padding:0 10px}
+}
+@media(prefers-reduced-motion:reduce){
+ .celebration.digits:after,.celebration.bricks:after,.celebration.mergeGlow:after{display:none}
+ .celebration{box-shadow:inset 0 0 0 5px #ffd971,0 0 18px #ffcf57}
+ .victory{border:3px solid #ffdd82}
+}

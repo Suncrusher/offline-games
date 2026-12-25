@@ -13,14 +13,26 @@
    idx.forEach((j,k)=>s.a[j]=out[k]||0)
   }
   if(old!==s.a.join())spawn(s.a)
-  if(s.a.includes(2048))s.end='Gewonnen!'
+  const won=!s.continued&&s.a.includes(2048)&&!old.split(',').includes('2048')
+  if(won)s.end='Gewonnen!'
   else if(s.a.every((n,i)=>n&&n!==s.a[i+4]&&(i%4===3||n!==s.a[i+1])))s.end='Keine Züge mehr'
   draw()
+  if(won){
+   const grid=root.querySelector('.mat')
+   grid.children[s.a.indexOf(2048)].classList.add('mergePrize')
+   celebrate('mergeGlow',grid)
+  }
  }
  function draw(){
   let html=s.a.map(n=>'<div style="font-size:clamp(17px,6vw,30px);background:'+(n?'hsl('+(183-19*Math.log2(n))+',72%,73%);color:#092836':'#173b4a')+'">'+(n||'')+'</div>').join('')
-  paint('<div class="mat" style="grid-template-columns:repeat(4,1fr)">'+html+'</div><div class="bar">'+Array.from('←↑→↓',(c,i)=>'<button onclick="active.move('+i+')">'+c+'</button>').join('')+'</div>',(s.end||'Ziel 2048')+' · '+s.score+' Punkte','Wischen oder Pfeile antippen. Gleiche Zahlen verschmelzen.')
+  paint('<div class="mat" style="grid-template-columns:repeat(4,1fr)">'+html+'</div><div class="bar">'+Array.from('←↑→↓',(c,i)=>'<button onclick="active.move('+i+')">'+c+'</button>').join('')+'</div>',(s.end||(s.continued?'Freies Spiel':'Ziel 2048'))+' · '+s.score+' Punkte','Wischen oder Pfeile antippen. Gleiche Zahlen verschmelzen.')
   let m=root.querySelector('.mat'),start
+  if(s.end==='Gewonnen!'){
+   const button=document.createElement('button')
+   button.textContent='Weiter spielen';button.className='hot'
+   button.onclick=()=>{delete s.end;s.continued=true;draw()}
+   m.after(button)
+  }
   m.onpointerdown=e=>{start=e;m.setPointerCapture(e.pointerId)}
   m.onpointerup=e=>{if(!start)return;let x=e.clientX-start.clientX,y=e.clientY-start.clientY;start=null;if(Math.max(Math.abs(x),Math.abs(y))>15)move(Math.abs(x)>Math.abs(y)?x<0?0:2:y<0?1:3)}
  }

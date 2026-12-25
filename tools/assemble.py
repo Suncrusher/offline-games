@@ -3,6 +3,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = [
     'src/shared/common.js',
+    'src/shared/celebrate.js',
     'src/games/gezeiten/index.js',
     'src/games/blocks/index.js',
     'src/games/merge/index.js',
