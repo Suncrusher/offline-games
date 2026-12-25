@@ -245,3 +245,35 @@ main.mazeGame{width:95vw;max-width:490px;padding:6px 0}
  main.mazeGame{display:grid;grid-template-columns:1fr 300px;align-items:center;column-gap:12px;max-width:950px}
  #mazeStage{grid-area:1/1/6/2;width:min(100%,71vh)}
 }
+
+main.orbitGame{width:96vw;max-width:540px;padding:6px 0}
+.orbitGame nav b{letter-spacing:.18em;color:#a7eeff}
+.orbitGame button{min-height:44px;padding:7px 10px}
+#orbitAudio{display:flex;align-items:center;gap:4px;color:#a5ffe0}
+#orbitHud{font-size:18px;font-weight:bold;color:#ffe795;margin:6px auto}
+#orbitSky{position:relative;isolation:isolate;width:min(100%,max(223px,calc(100vh - 340px)));width:min(100%,max(223px,calc(100dvh - 340px)));margin:auto}
+#orbitSky canvas{width:100%;display:block;border-radius:22px;box-shadow:0 0 0 1px #6e96f378}
+#orbitResult{position:absolute;inset:50% 3% auto;transform:translateY(-50%);background:#0b193aeb;border:1px solid #79c6ff;padding:10px;border-radius:20px}
+#orbitResult h2,#orbitResult p{margin:5px 0}
+#orbitResult button{margin:3px}
+#orbitShop:not([hidden]),#orbitBar:not([hidden]){display:grid;gap:6px;grid-template-columns:repeat(3,1fr);margin:7px 0}
+#orbitBar:not([hidden]){grid-template-columns:2fr 3fr}
+#orbitNova{background:linear-gradient(110deg,#4664a5,#6b459f);font-weight:bold}
+#orbitShop button{padding:5px 1px;background:linear-gradient(#204767,#142b47)}
+#orbitShop span,#orbitShop em{display:block;font-size:14px;font-style:normal;color:#b8e9ff}
+#orbitShop em{color:#ffe091;font-weight:bold}
+#orbitShop button:disabled{opacity:.68}
+#orbitHint{font-size:15px;margin:4px}
+@media(orientation:landscape) and (min-width:680px){
+ main.orbitGame{display:grid;grid-template-columns:1fr 332px;align-items:center;max-width:1150px;column-gap:12px}
+ #orbitSky{grid-area:1/1/6/2;width:min(100%,95vh)}
+}
+.celebration.supernova{background:radial-gradient(circle,#dafffc80,transparent 57%)}
+.celebration.supernova i{color:#b6ffff;text-shadow:0 0 12px #86c9ff}
+.celebration.lagoon i{color:#8cffe2;text-shadow:0 0 8px #4af7fc}
+@media(prefers-reduced-motion:no-preference){
+ .celebration.supernova i{animation-name:novaBurst}
+ .celebration.lagoon i{animation-name:lagoonLift}
+ @keyframes novaBurst{from{transform:rotate(var(--angle)) translateY(-18px) scale(.3)}to{transform:rotate(calc(var(--angle) + 85deg)) translateY(-180px) scale(1.6);opacity:0}}
+ @keyframes lagoonLift{from{transform:rotate(var(--angle)) translateY(-75px) scale(.5)}to{transform:translateY(-180px) rotate(var(--angle)) translateY(-105px) scale(1.4);opacity:0}}
+}

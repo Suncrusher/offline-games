@@ -15,7 +15,7 @@ function celebrate(kind,host){
    {},{background:'#ffe18d',color:'#082b39',transform:'scale(1.09)',offset:.45},{}
   ],{duration:590,delay:i*13,easing:'ease-in-out'}))
  }
- const signs={digits:'✦',tide:'≋',beacon:'✴',mergeGlow:'◆',bricks:'▪',pearlsGlow:'○'}
+ const signs={supernova:'✦',lagoon:'◇',digits:'✦',tide:'≋',beacon:'✴',mergeGlow:'◆',bricks:'▪',pearlsGlow:'○'}
  for(let i=0;i<12;i++){
   const part=document.createElement('i')
   part.textContent=signs[kind]

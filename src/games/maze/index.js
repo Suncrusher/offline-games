@@ -78,7 +78,7 @@
    get('Keys').hidden=true
    get('Hint').innerHTML='<b>'+(s.phase==='won'?'Alle Perlen geborgen!':'Keine Leben mehr')+'</b> <button onclick="active.restart()">Nochmal</button> '+
     (s.phase==='won'&&s.level<3?'<button class="hot" onclick="active.start('+(s.level+1)+')">Weiter</button>':'')
-   if(s.phase==='won')celebrate('tide',get('Stage'))
+   if(s.phase==='won')celebrate('lagoon',get('Stage'))
   }
  }
  function frame(now){

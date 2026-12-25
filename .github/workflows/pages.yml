@@ -26,6 +26,9 @@ jobs:
           python3 tools/check_pages.py
           node tests/simulation/test_reef.cjs
           node tests/simulation/test_pearls.cjs
+          node tests/simulation/test_four.cjs
+          node tests/simulation/test_maze.cjs
+          node tests/simulation/test_orbit.cjs
           python3 tests/integration/test_encoding.py
       - uses: actions/upload-pages-artifact@v4
         if: github.event.repository.private == false
