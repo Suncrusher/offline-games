@@ -1,10 +1,11 @@
 // Perlenstrom. One tick = 1/60 s. The chain runs from source to drain.
 const PearlCore=(()=>{
  const D=25,CX=180,CY=244
+ // Name, colors, supply, speed, opening size, extra pair odds (1/n), old speed.
  const levels=[
-  ['Muschelbogen',3,26,8],['Seerose',3,32,10],['Doppelbucht',4,40,11],
-  ['Windrad',4,48,13],['Seestern',5,54,14],['Strudel',5,62,16]
- ].map(([name,colors,total,speed],id)=>{
+  ['Muschelbogen',3,26,8,11,3,8],['Seerose',3,38,16,14,5,10],['Doppelbucht',4,46,21,15,8,11],
+  ['Windrad',4,56,23,18,10,13],['Seestern',5,66,24,21,14,14],['Strudel',5,76,25,17,16,16]
+ ].map(([name,colors,total,speed,opening,pairRoll,legacySpeed],id)=>{
   const path=[],sign=id%2?-1:1
   let length=0
   for(let j=0;j<=720;j++){
@@ -15,7 +16,7 @@ const PearlCore=(()=>{
    if(j)length+=Math.hypot(x-path[j-1].x,y-path[j-1].y)
    path.push({x,y,d:length})
   }
-  return {name,colors,total,speed,path,length}
+  return {name,colors,total,speed,opening,pairRoll,legacySpeed,path,length}
  })
  function point(s,d){
   const path=levels[s.level].path
@@ -39,15 +40,15 @@ const PearlCore=(()=>{
   if(!colors.includes(s.next))s.next=colors[random(s,colors.length)]
  }
  function create(level){
-  const m=levels[level],s={version:1,level,seed:109+level*57,phase:'running',tick:0,chain:[],supply:[],shot:null,gap:null,serial:0}
+  const m=levels[level],s={version:1,tide:true,level,seed:109+level*57,phase:'running',tick:0,chain:[],supply:[],shot:null,gap:null,serial:0}
   for(let i=0;i<m.total;i++){
    const a=s.supply
    let c=random(s,m.colors)
-   if(i>0&&a[i-1]!==a[i-2]&&random(s,3)===0)c=a[i-1]
+   if(i>0&&a[i-1]!==a[i-2]&&random(s,m.pairRoll)===0)c=a[i-1]
    if(c===a[i-1]&&c===a[i-2])c=(c+1)%m.colors
    a.push(c)
   }
-  for(let i=0;i<11+level;i++)s.chain.push({id:++s.serial,color:s.supply.pop(),d:i*D})
+  for(let i=0;i<m.opening;i++)s.chain.push({id:++s.serial,color:s.supply.pop(),d:i*D})
   ammo(s)
   return s
  }
@@ -90,7 +91,8 @@ const PearlCore=(()=>{
     if(i&&a[i].color===a[i-1].color)clear(s,i,out)
    }
   }else{
-   for(const b of a)b.d+=m.speed/60
+   const speed=s.tide?m.speed:m.legacySpeed
+   for(const b of a)b.d+=speed/60
    if(s.supply.length&&(!a.length||a[0].d>=D)){
     a.unshift({id:++s.serial,color:s.supply.pop(),d:a.length?a[0].d-D:0})
    }

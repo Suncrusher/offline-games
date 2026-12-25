@@ -46,3 +46,41 @@ assert.deepEqual(s,snapshot)
 assert.equal(s.phase,'won')
 assert.equal(events.filter(e=>e.type==='clear').length,3)
 console.log('Both edges, extension, triple cascade, snapshot OK')
+
+// Use only visible colors and ordinary shots. Both policies get identical time.
+function run(level,wait,plan){
+ const state=R.create(level)
+ let delay=60
+ while(state.phase==='running'&&state.tick<20000){
+  const a=state.chain,c=state.current
+  if(!state.shot&&state.gap===null&&a.length&&--delay<=0){
+   let target,highest=-1
+   for(let i=0;i<a.length;i++){
+    if(a[i].color!==c)continue
+    const pair=a[i+1]?.color===c
+    const join=pair&&a[i-1]&&a[i-1].color===a[i+2]?.color
+    const score=plan?(join?2:pair?1:0):0
+    if(score>highest){highest=score;target=a[i]}
+   }
+   const p=R.point(state,target.d)
+   assert(R.fire(state,p.x,p.y))
+   delay=wait
+  }
+  R.step(state)
+ }
+ assert.notEqual(state.phase,'running')
+ return state.phase==='won'
+}
+for(let level=0;level<R.levels.length;level++){
+ const delays=Array.from({length:10},(_,i)=>30+5*i)
+ const easy=delays.filter(n=>run(level,n,false)).length
+ const tactical=delays.filter(n=>run(level,n,true)).length
+ console.log(R.levels[level].name,'first color',easy,'planned',tactical,'of 10')
+ assert(tactical>=6)
+ if(level>=3)assert(tactical>easy)
+ if(level>=4)assert(easy<=2)
+ const old=R.create(level)
+ delete old.tide
+ R.step(old)
+ assert.equal(old.chain[0].d,[8,10,11,13,14,16][level]/60)
+}

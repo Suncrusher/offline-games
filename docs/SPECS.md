@@ -37,14 +37,20 @@ Alle Karten sind mit regulärem Budget in deterministischen Testpartien lösbar.
 
 Der Werfer zeigt die aktuelle Perle in der Mitte und die nächste darunter. Ziehen oder mit der Maus zielen, dann loslassen. Ein kurzer Tipp schießt direkt. Farben und Zeichen kennzeichnen die Gruppen. Der rote Strudel am Ende der Bahn ist das Ziel der Kette. Eine geräumte Bahn öffnet die nächste.
 
-| Bahn | Farben | Perlen insgesamt | Bahneinheiten pro Sekunde |
-| --- | ---: | ---: | ---: |
-| Muschelbogen | 3 | 26 | 8 |
-| Seerose | 3 | 32 | 10 |
-| Doppelbucht | 4 | 40 | 11 |
-| Windrad | 4 | 48 | 13 |
-| Seestern | 5 | 54 | 14 |
-| Strudel | 5 | 62 | 16 |
+| Bahn | Farben | Startkette | Gesamt | Einheiten/s ab 3.1.1 | vorher |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Muschelbogen | 3 | 11 | 26 | 8 | 8 |
+| Seerose | 3 | 14 | 38 | 16 | 10 |
+| Doppelbucht | 4 | 15 | 46 | 21 | 11 |
+| Windrad | 4 | 18 | 56 | 23 | 13 |
+| Seestern | 5 | 21 | 66 | 24 | 14 |
+| Strudel | 5 | 17 | 76 | 25 | 16 |
+
+Die Prozentanzeige misst die Position der vordersten Perle auf der Bahn und warnt ab 80 %. Eine Perlenbreite sind 25 Einheiten. Im Strudel rückt die Kette außerhalb der Lückenschließung um eine Perle pro Sekunde vor. Seine kurze Spirale lässt weniger Reserve als der Seestern. Kurven, Trefferabstand, Schussgeschwindigkeit und Farbwahl des Werfers bleiben unverändert. Zusätzlich zum normalen Farbzug wird die vorherige Farbe bei geeigneten Einzelperlen mit einer Chance von 1/3, 1/5, 1/8, 1/10, 1/14 oder 1/16 wiederholt. Vorgefertigte Dreier sind ausgeschlossen.
+
+Neue Partien tragen `tide: true`. Fehlt das Merkmal, gilt das alte Tempo bis zum Neustart. Die gespeicherte Kette, der Nachschub und der Generatorzustand werden direkt übernommen.
+
+Der Simulationstest vergleicht zehn Wartezeiten von 30 bis 75 Takten nach Schuss und Lückenschluss. Er zielt entweder auf die erste passende Farbe oder bevorzugt Paare mit gleichfarbigen Nachbarn auf beiden Seiten. Beide Verfahren verwenden nur sichtbare Farben und reguläre Schüsse. Die Ergebnisse gelten für die festen Kursfolgen und sind keine Gewinnquoten menschlicher Spieler.
 
 Der Kern in `src/games/pearls/core.js` arbeitet mit 60 Schritten pro Sekunde. Jede Bahn hat eine eigene Kurve mit 721 Stützpunkten. Die Bewegung nutzt die zurückgelegte Strecke entlang der Kurve. Ein Startwert pro Bahn bestimmt Nachschub und Munition. Die Spiellogik ist von Darstellung, Eingaben und Speicher getrennt.
 

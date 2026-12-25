@@ -36,7 +36,7 @@
    '<p>Ziele auf die Kette und lass los. Ab drei gleichen Perlen platzt die Gruppe. Schließe Lücken für Kettenreaktionen. Halte den roten Strudel frei!</p>'+
    (error?'<p>Speichern fehlgeschlagen</p>':'')+
    (saved?'<button class="hot" id="pearlResume" onclick="active.resume()">Fortsetzen · '+R.levels[saved.level].name+'</button>':'')+
-   R.levels.map((m,i)=>'<button class="entry" '+(i>done?'disabled':'')+' onclick="active.start('+i+')"><div>'+(i<done?'✓':i+1)+'</div><span>'+m.name+'<br><small>'+m.total+' Perlen · '+m.colors+' Farben</small></span>›</button>').join('')
+   R.levels.map((m,i)=>'<button class="entry" '+(i>done?'disabled':'')+' onclick="active.start('+i+')"><div>'+(i<done?'✓':i+1)+'</div><span>'+m.name+'<br><small>'+m.total+' Perlen · '+m.colors+' Farben · '+['Einstieg','Leicht','Mittel','Knifflig','Schwer','Experte'][i]+'</small></span>›</button>').join('')
   window.scrollTo(0,0)
  }
  function circle(g,x,y,r,color){
@@ -99,7 +99,10 @@
   }
   c.globalAlpha=1
   const count=s.supply.length+s.chain.length
-  const label=count+' Perlen · '+s.supply.length+' im Zulauf'
+  const head=s.chain[s.chain.length-1]
+  const progress=head?Math.min(100,Math.floor(100*head.d/R.levels[s.level].length)):0
+  const label=count+' Perlen · Zulauf '+s.supply.length+' · Bahn '+progress+'%'
+  ui('Count').style.color=progress>=80?'#ff998c':''
   if(ui('Count').textContent!==label)ui('Count').textContent=label
  }
  const ui=name=>document.getElementById('pearl'+name)
@@ -153,7 +156,7 @@
   s=resume?JSON.parse(JSON.stringify(saved)):R.create(i)
   s.phase='running';aim={x:CX,y:0};particles=[];visual=new Map()
   root.classList.add('pearlGame')
-  root.innerHTML='<nav><button onclick="active.menu()">‹ Bahnen</button><b>'+R.levels[i].name+'</b><button onclick="active.restart()">Neu</button></nav><div id="pearlCount"></div><div id="pearlStage"><canvas width="720" height="976" aria-label="Auf die Kette zielen und loslassen"></canvas><div hidden id="pearlResult"></div></div><button id="pearlPause" onclick="active.pause()">Pause</button><p id="pearlNotice">Zielen und loslassen · Die kleine Perle kommt als Nächstes.</p>'
+  root.innerHTML='<nav><button onclick="active.menu()">‹ Bahnen</button><b>'+R.levels[i].name+'</b><button onclick="active.restart()">Neu</button></nav><div id="pearlCount"></div><div id="pearlStage"><canvas width="720" height="976" aria-label="Auf die Kette zielen und loslassen"></canvas><div hidden id="pearlResult"></div></div><button id="pearlPause" onclick="active.pause()">Pause</button><p id="pearlNotice">Ziele auf Paare. Die kleine Perle kommt als Nächstes.</p>'
   canvas=root.querySelector('canvas');c=canvas.getContext('2d');c.scale(2,2)
   function target(e){
    const r=canvas.getBoundingClientRect()
