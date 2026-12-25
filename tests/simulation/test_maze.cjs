@@ -17,7 +17,7 @@ for(const [level,m] of M.maps.entries()){
  for(let seed=1;seed<=32&&!solved;seed++){
   const r=M.create(level)
   for(let t=0;t<18000&&!['lost','won'].includes(r.phase);t++){
-   if(r.phase==='ready'||r.tick%9===0){
+   if(r.phase==='ready'||r.tick%M.stride(level)===0){
     const dist=M.distances(m,r.player)
     const targets=r.dots.flatMap((v,i)=>v?[i]:[]).sort((a,b)=>dist[a]-dist[b]||(a*seed%31)-(b*seed%31))
     const to=M.distances(m,targets[0])
@@ -32,3 +32,14 @@ for(const [level,m] of M.maps.entries()){
  }
  assert(solved,m.name)
 }
+// Buffer upward movement before the first crossing, with a pause on the approach.
+const turn=M.create(0)
+M.steer(turn,1);M.step(turn)
+M.steer(turn,-M.W)
+turn.phase='paused'
+for(let i=0;i<60;i++)M.step(turn)
+assert.equal(turn.tick,1)
+turn.phase='running'
+while(turn.tick<27)M.step(turn)
+assert.equal(turn.player,M.maps[0].start+2-M.W)
+assert.deepEqual(M.maps.map((_,i)=>M.stride(i)),[13,12,11,10])

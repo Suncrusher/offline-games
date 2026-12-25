@@ -32,11 +32,12 @@ const MazeCore=(()=>{
   for(const i of q)for(const k of m.edges[i])if(cost[k]===Infinity){cost[k]=cost[i]+1;q.push(k)}
   return cost
  }
+ const stride=level=>13-level
  function step(s){
   if(s.phase!=='running')return
   const m=maps[s.level],prev=s.player
   s.tick++;if(s.power)s.power--;if(s.safe)s.safe--
-  if(s.tick%9===1){
+  if(s.tick%stride(s.level)===1){
    const options=m.edges[s.player]
    if(options.includes(s.player+s.want)){s.dir=s.want;s.want=0}
    if(options.includes(s.player+s.dir))s.player+=s.dir
@@ -49,7 +50,7 @@ const MazeCore=(()=>{
   for(const [j,f] of s.foes.entries()){
    if(f.wait){f.wait--;continue}
    const old=f.pos
-   if(s.tick%(17-s.level-j)===0){
+   if(s.tick%(25-2*s.level-j)===0){
     const options=m.edges[old].filter(i=>i!==f.prev)
     const lead=s.player+2*s.dir
     const target=j===1&&m.floor[lead]&&!s.power?lead:s.player
@@ -70,5 +71,5 @@ const MazeCore=(()=>{
   }
   if(!s.dots.some(Boolean))s.phase='won'
  }
- return {W,H,maps,dirs,create,steer,step,distances}
+ return {W,H,maps,dirs,stride,create,steer,step,distances}
 })()
