@@ -2,7 +2,7 @@ name: Spielbucht Release
 on:
   push:
     branches: [main]
-    paths: ['docs/releases/2.9.md']
+    paths: ['docs/releases/3.0.md']
   workflow_dispatch:
 
 permissions: {}
@@ -16,15 +16,15 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Check locally signed installer and publish v2.9
+      - name: Check locally signed installer and publish v3.0
         env:
           GH_TOKEN: ${{ github.token }}
-          BLOB: c7b0acb0b79961fef5a1e13067f3b2b764c6ea163cf646a63da0daf64311cf0a
-          SHA256: c018a6bf6be2a71cf70a35c40fa5916b1db5183a1d386c82a16b2baf00c8d0ff
+          BLOB: bde2160efca6313ead2d264f9939fff83354527ef4b30edf21008d7e9a900dcb
+          SHA256: 580142fa992430c6797412ff4c5dcbfb3a0a8ded255208ee1a5a055bcd2918af
         shell: bash
         run: |
           set -euo pipefail
-          apk=Spielbucht-2.9.apk
+          apk=Spielbucht-3.0.apk
           gh api "repos/$GITHUB_REPOSITORY/git/blobs/$BLOB" --jq .content | base64 --decode > "$apk"
           echo "$SHA256  $apk" > SHA256SUMS
           sha256sum --check SHA256SUMS
@@ -33,11 +33,14 @@ jobs:
           cat "$RUNNER_TEMP/certs"
           keytool -printcert -jarfile "$apk" | tr -d ':' | tr 'A-F' 'a-f' | grep -F '7493557d6cddde51fd973fb4b947fe6fd7d4783e9fe63e1a041b835ce91717e1'
           "$(dirname "$sdk")/aapt" dump badging "$apk" > "$RUNNER_TEMP/package"
-          grep -F "package: name='de.spielbucht.puzzle' versionCode='11' versionName='2.9'" "$RUNNER_TEMP/package"
+          grep -F "package: name='de.spielbucht.puzzle' versionCode='12' versionName='3.0'" "$RUNNER_TEMP/package"
           python3 assemble.py
           unzip -p "$apk" assets/index.html | cmp - assets/index.html
           node tests/simulation/test_reef.cjs
           node tests/simulation/test_pearls.cjs
-          gh release create v2.9 "$apk" SHA256SUMS --target "$GITHUB_SHA" --title 'Spielbucht 2.9 – Perlenstrom und Siegesanimationen' --notes-file docs/releases/2.9.md
-          gh release download v2.9 --pattern "$apk" --dir "$RUNNER_TEMP"
+          node tests/simulation/test_four.cjs
+          node tests/simulation/test_maze.cjs
+          node tests/simulation/test_orbit.cjs
+          gh release create v3.0 "$apk" SHA256SUMS --target "$GITHUB_SHA" --title 'Spielbucht 3.0 – Vier gewinnt, Riffkurier und Aurora' --notes-file docs/releases/3.0.md
+          gh release download v3.0 --pattern "$apk" --dir "$RUNNER_TEMP"
           cmp "$apk" "$RUNNER_TEMP/$apk"
