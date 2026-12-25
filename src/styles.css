@@ -231,3 +231,17 @@ main.pearlGame{max-width:520px;width:96vw;padding:6px 0}
  @keyframes dropDisc{from{transform:translateY(var(--drop))}75%{transform:translateY(0)}88%{transform:translateY(-16%)}}
  @keyframes shineDisc{to{transform:scale(.79) rotate(30deg);filter:brightness(1.45)}}
 }
+
+main.mazeGame{width:95vw;max-width:490px;padding:6px 0}
+#mazeStage{width:min(100%,max(230px,calc(76vh - 178px)));width:min(100%,max(230px,calc(76dvh - 178px)));margin:auto;position:relative}
+#mazeStage canvas{width:100%;display:block;touch-action:none;border-radius:20px}
+#mazeStage.rest canvas{opacity:.38}
+#mazeHud{font-weight:bold;color:#ffe697;padding:8px}
+#mazeKeys:not([hidden]){display:flex;justify-content:center;gap:6px;margin:6px}
+#mazeKeys button{font-size:26px;padding:6px;width:22%;min-height:50px}
+#mazePause{width:50%;padding:9px;min-height:44px}
+#mazeHint{color:#bcf4e2;font-size:15px;margin-top:5px}
+@media(orientation:landscape) and (min-width:650px){
+ main.mazeGame{display:grid;grid-template-columns:1fr 300px;align-items:center;column-gap:12px;max-width:950px}
+ #mazeStage{grid-area:1/1/6/2;width:min(100%,71vh)}
+}

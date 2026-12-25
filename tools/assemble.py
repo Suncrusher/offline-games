@@ -17,6 +17,8 @@ MODULES = [
     'src/games/pearls/index.js',
     'src/games/four/core.js',
     'src/games/four/index.js',
+    'src/games/maze/core.js',
+    'src/games/maze/index.js',
 ]
 files = [ROOT / name for name in MODULES]
 shell = (ROOT / 'src/shell.html').read_text(encoding='utf-8')
