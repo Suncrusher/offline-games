@@ -234,12 +234,16 @@ main.pearlGame{max-width:520px;width:96vw;padding:6px 0}
 }
 
 main.mazeGame{width:95vw;max-width:490px;padding:6px 0}
-#mazeStage{width:min(100%,max(230px,calc(76vh - 178px)));width:min(100%,max(230px,calc(76dvh - 178px)));margin:auto;position:relative}
+#mazeStage{width:min(100%,max(180px,calc(76vh - 232px)));width:min(100%,max(180px,calc(76dvh - 232px)));margin:auto;position:relative}
 #mazeStage canvas{width:100%;display:block;touch-action:none;border-radius:20px}
 #mazeStage.rest canvas{opacity:.38}
 #mazeHud{font-weight:bold;color:#ffe697;padding:8px}
-#mazeKeys:not([hidden]){display:flex;justify-content:center;gap:6px;margin:6px}
-#mazeKeys button{font-size:26px;padding:6px;width:22%;min-height:50px}
+#mazeKeys:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(44px,54px)) min(42vw,140px);grid-template-rows:repeat(2,1fr);align-items:center;justify-content:space-evenly;gap:4px;margin:6px auto}
+#mazeKeys button{font-size:24px;padding:4px;min-height:46px;grid-row:2}
+#mazeKeys button:nth-of-type(2){grid-area:1/2}
+#mazeStick{grid-area:1/4/3/5;aspect-ratio:1;width:100%;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-touch-callout:none;border-radius:50%;background:radial-gradient(circle,#154a61 37%,#0c3347 38% 57%,#2a7886 58% 60%,#09293c 61%);border:2px solid #64cfc9;box-shadow:inset 0 5px 12px #001b30}
+#mazeStick span{pointer-events:none;display:grid;place-items:center;width:43%;aspect-ratio:1;border-radius:50%;background:linear-gradient(#c1fff4,#43c7bf);box-shadow:0 4px 0 #177584,0 7px 12px #001d36;color:#06304b;font:bold 28px system-ui}
+#mazeStage.rest+#mazeKeys{opacity:.5}
 #mazePause{width:50%;padding:9px;min-height:44px}
 #mazeHint{color:#bcf4e2;font-size:15px;margin-top:5px}
 @media(orientation:landscape) and (min-width:650px){
@@ -252,7 +256,7 @@ main.orbitGame{width:96vw;max-width:540px;padding:6px 0}
 .orbitGame button{min-height:44px;padding:7px 10px}
 #orbitAudio{display:flex;align-items:center;gap:4px;color:#a5ffe0}
 #orbitHud{font-size:18px;font-weight:bold;color:#ffe795;margin:6px auto}
-#orbitSky{position:relative;isolation:isolate;width:min(100%,max(223px,calc(100vh - 340px)));width:min(100%,max(223px,calc(100dvh - 340px)));margin:auto}
+#orbitSky{position:relative;isolation:isolate;width:min(100%,max(223px,calc(100vh - 420px)));width:min(100%,max(223px,calc(100dvh - 420px)));margin:auto}
 #orbitSky canvas{width:100%;display:block;border-radius:22px;box-shadow:0 0 0 1px #6e96f378}
 #orbitResult{position:absolute;inset:50% 3% auto;transform:translateY(-50%);background:#0b193aeb;border:1px solid #79c6ff;padding:10px;border-radius:20px}
 #orbitResult h2,#orbitResult p{margin:5px 0}
@@ -279,3 +283,10 @@ main.orbitGame{width:96vw;max-width:540px;padding:6px 0}
  @keyframes lagoonLift{from{transform:rotate(var(--angle)) translateY(-75px) scale(.5)}to{transform:translateY(-180px) rotate(var(--angle)) translateY(-105px) scale(1.4);opacity:0}}
 }
 #orbitShop b{font-size:clamp(13px,3.8vw,16px)}
+#orbitShop #orbitSpeed{background:#195866;border-color:#8de4df}
+#orbitSpeed span{font-size:20px;font-weight:bold}
+@media(orientation:landscape) and (max-height:450px){
+ #orbitShop button{padding:1px;line-height:1.1}
+ #orbitShop b,#orbitShop span,#orbitShop em{font-size:13px}
+ .orbitGame #orbitHint{margin:1px}
+}

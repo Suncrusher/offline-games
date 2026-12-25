@@ -1,9 +1,16 @@
 ;(()=>{
  const O=OrbitCore,A=orbitSound,slot=localSlot('orbit'),history=localSlot('orbit_best')
+ const preference=localSlot('orbit_speed')
+ let speed=preference.read(),lastWrite=0
+ if(!O.speeds.includes(speed))speed=1
+ function cycleSpeed(){
+  speed=O.speeds[(O.speeds.indexOf(speed)+1)%O.speeds.length]
+  preference.write(speed);controls()
+ }
  let s,raf,last,lag,fx,render,best=history.read()
  const get=n=>root.querySelector('#orbit'+n)
  const save=()=>slot.write(s.phase==='lost'?null:s)
- const names=['Kraft','Tempo','Radius','Ziele','Hülle','Reparatur']
+ const names=['Kraft','Takt','Radius','Ziele','Hülle','Reparatur','Bonus','Einkommen']
  function stop(){cancelAnimationFrame(raf);A.silence()}
  function menu(){
   if(s&&s.phase==='running')pause()
@@ -34,7 +41,7 @@
   root.innerHTML='<nav><button onclick="active.menu()">‹ Basis</button><b>AURORA</b><button id="orbitAudio" onclick="active.audio()"></button></nav>'+
    '<div id="orbitHud"></div><div id="orbitSky"><canvas width="768" height="768" aria-label="Station mit automatischem Energiestrahl"></canvas><div id="orbitResult" hidden></div></div>'+
    '<div id="orbitBar"><button id="orbitNova" onclick="active.nova()">Nova</button><button class="hot" id="orbitGo" onclick="active.go()"></button></div>'+
-   '<div id="orbitShop">'+names.map((n,i)=>'<button onclick="active.buy('+i+')"><b>'+n+'</b><span></span><em></em></button>').join('')+'</div><p id="orbitHint"></p>'
+   '<div id="orbitShop">'+names.map((n,i)=>'<button onclick="active.buy('+i+')"><b>'+n+'</b><span></span><em></em></button>').join('')+'<button id="orbitSpeed" onclick="active.cycleSpeed()"><b>Spieltempo</b><span></span></button></div><p id="orbitHint"></p>'
   render=orbitArt(root.querySelector('canvas'));A.draw();controls();render(s,fx);window.scrollTo(0,0)
  }
  function controls(){
@@ -57,17 +64,22 @@
    return
   }
   const rate=x=>(60/O.interval(x)).toFixed(1).replace('.',',')
-  const values=[O.damage,rate,O.radius,x=>x.up[3]+1,O.capacity,x=>x.hp]
-  const details=['Energie pro Treffer','Impulse pro Sekunde','Reichweite','Gleichzeitige Ziele','Maximale Hülle','Hülle reparieren']
-  for(const [i,b] of [...get('Shop').children].entries()){
-   const cost=O.cost(s,i),max=i===5?s.hp===O.capacity(s):s.up[i]>=O.caps[i]
+  const values=[O.damage,rate,O.radius,x=>x.up[3]+1,O.capacity,x=>x.hp,x=>O.rank(x,6),x=>O.rank(x,7)]
+  const details=['Energie pro Treffer','Impulse pro Sekunde','Reichweite','Gleichzeitige Ziele','Maximale Hülle','Hülle reparieren','Extra-Credits pro Zerstörung','Credits je Spielsekunde']
+  const display=get('Speed').lastElementChild,speedLabel=String(speed).replace('.',',')+'×'
+  if(display.textContent!==speedLabel)display.textContent=speedLabel
+  for(const i of names.keys()){
+   const b=get('Shop').children[i]
+   const cost=O.cost(s,i),max=i===5?s.hp===O.capacity(s):O.rank(s,i)>=O.caps[i]
    b.disabled=paused||max||cost>s.credits
-   const heading=names[i]+(i===5?'':' '+s.up[i]+'/'+O.caps[i])
+   const heading=names[i]+(i===5?'':' '+O.rank(s,i)+'/'+O.caps[i])
    if(b.children[0].textContent!==heading)b.children[0].textContent=heading
    const next={...s,up:s.up.slice()}
    if(i===5)next.hp=Math.min(s.hp+35,O.capacity(s))
+   else if(i===6)next.bonus=O.rank(s,i)+1
+   else if(i===7)next.income=O.rank(s,i)+1
    else next.up[i]++
-   const status=values[i](s)+(max?'':' → '+values[i](next))+(i===1?'/s':'')
+   const status=values[i](s)+(max?'':' → '+values[i](next))+(i===1||i===7?'/s':i===6?'/Objekt':'')
    const price=max?(i===5?'Intakt':'Maximum'):'◈ '+cost
    if(b.children[1].textContent!==status)b.children[1].textContent=status
    if(b.children[2].textContent!==price)b.children[2].textContent=price
@@ -82,13 +94,11 @@
  }
  function frame(time){
   if(!s||s.phase!=='running')return
-  lag+=Math.min(150,time-last);last=time
-  let dirty=false
-  while(lag>=1000/60&&s.phase==='running'){
-   lag-=1000/60
+  lag+=O.elapsed(time-last,speed);last=time
+  while(lag>=999.999999&&s.phase==='running'){
+   lag-=1000
    const events=O.step(s)
-   if(events.length){effects(events);dirty=true}
-   if(s.tick%60===0)dirty=true
+   if(events.length)effects(events)
   }
   fx=fx.filter(e=>s.tick-e.at<e.life)
   if(s.phase!=='running'){
@@ -97,7 +107,7 @@
    else A.play('lost')
    return
   }
-  if(dirty)save()
+  if(time-lastWrite>=1000){save();lastWrite=time}
   render(s,fx);controls();raf=requestAnimationFrame(frame)
  }
  function pause(){
@@ -112,7 +122,7 @@
    O.enter(s);record()
   }else if(s.phase==='paused'){s.phase='running';save()}
   else return
-  controls();last=performance.now();lag=0;raf=requestAnimationFrame(frame)
+  controls();lastWrite=last=performance.now();lag=0;raf=requestAnimationFrame(frame)
  }
  function buy(i){
   if(!O.buy(s,i))return
@@ -126,5 +136,5 @@
  window.addEventListener('pagehide',pause)
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
  games.push({id:'orbit',title:'Aurora',type:'Raumstation',art:()=>'◌ ✧',progress:()=>best?'Rekord '+best.level:'Start',
-  menu,start,go,buy,nova,audio:A.cycle})
+  menu,start,go,buy,nova,cycleSpeed,audio:A.cycle})
 })()

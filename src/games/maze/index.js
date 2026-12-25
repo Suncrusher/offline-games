@@ -1,7 +1,7 @@
 ;(()=>{
  const M=MazeCore,slot=localSlot('maze'),data=slot.read()||{done:0,round:null}
  const quiet=matchMedia('(prefers-reduced-motion: reduce)')
- let s,c,board,raf,last,lag,points,drag
+ let s,c,board,raf,last,lag=0,drag
  const get=n=>root.querySelector('#maze'+n)
  const end=()=>['won','lost'].includes(s.phase)
  const pos=i=>[12+i%13*24,12+Math.floor(i/13)*24]
@@ -9,7 +9,44 @@
   if(s.phase==='won')data.done=Math.max(data.done,s.level+1)
   data.round=end()?null:s;slot.write(data)
  }
+ let releaseStick=()=>{}
+ function releaseInput(){
+  releaseStick()
+  if(drag&&drag.target.hasPointerCapture(drag.pointerId))drag.target.releasePointerCapture(drag.pointerId)
+  drag=null
+ }
+ function bindStick(el){
+  const knob=el.firstElementChild
+  let id=null,direction=0
+  function move(e){
+   if(id!==e.pointerId)return
+   const r=el.getBoundingClientRect()
+   const x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2
+   const length=Math.hypot(x,y),scale=Math.min(1,r.width*.29/(length||1))
+   knob.style.transform='translate('+x*scale+'px,'+y*scale+'px)'
+   // Prefer the previous axis near a diagonal, but always allow a reversal.
+   const horizontal=Math.abs(x)>Math.abs(y)*(Math.abs(direction)===1 ? 0.8 : direction ? 1.2 : 1)
+   const next=length<12?0:horizontal?Math.sign(x):M.W*Math.sign(y)
+   if(next===direction)return
+   direction=next
+   knob.textContent=next?['→','↓','←','↑'][M.dirs.indexOf(next)]:'✧'
+   if(next)turn(next)
+  }
+  releaseStick=()=>{
+   const pointer=id
+   id=null;direction=0;knob.style.transform='';knob.textContent='✧'
+   if(pointer!==null&&el.hasPointerCapture(pointer))el.releasePointerCapture(pointer)
+  }
+  el.onpointerdown=e=>{
+   if(id!==null||e.button!==0||s.phase==='paused'||end())return
+   e.preventDefault();id=e.pointerId;el.setPointerCapture(id);move(e)
+  }
+  el.onpointermove=move
+  el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{if(e.pointerId===id)releaseStick()}
+  el.oncontextmenu=e=>e.preventDefault()
+ }
  function menu(){
+  releaseInput();releaseStick=()=>{}
   cancelAnimationFrame(raf)
   if(s)save()
   s=null;root.classList.remove('mazeGame')
@@ -35,9 +72,15 @@
   g.strokeStyle='#061e38';g.lineWidth=20;g.stroke()
  }
  function sprite(i,index){
-  const target=pos(i),prev=points[index]||target
-  const jump=quiet.matches||Math.hypot(prev[0]-target[0],prev[1]-target[1])>32
-  const [x,y]=points[index]=target.map((n,j)=>jump?n:n+(prev[j]-n)*.58)
+  // Follow one grid edge at constant speed even on high-refresh displays.
+  const foe=index?s.foes[index-1]:null
+  const from=foe?foe.prev:s.from
+  const duration=foe?M.pursuit(s.level,index-1):M.stride(s.level)
+  const elapsed=(s.tick-(foe?0:1))%duration+lag*60/1000
+  const animate=!quiet.matches&&s.phase==='running'&&M.maps[s.level].edges[i].includes(from)
+  const t=animate?Math.min(1,Math.max(0,elapsed/duration)):1
+  const start=pos(animate?from:i)
+  const [x,y]=pos(i).map((v,k)=>start[k]+(v-start[k])*t)
   c.save();c.translate(x,y)
   if(!index){
    if(s.power||s.safe){disc(0,0,13,s.power?'#ffe276':'#efffff');disc(0,0,11,'#0d4c69')}
@@ -70,10 +113,11 @@
   if(get('Hud').textContent!==text)get('Hud').textContent=text
  }
  function controls(){
+  if(s.phase!=='running')releaseInput()
   const pause=get('Pause')
   pause.hidden=end();pause.textContent=s.phase==='paused'?'Weiter':'Pause'
   get('Stage').classList.toggle('rest',s.phase==='paused')
-  get('Hint').textContent=s.phase==='ready'?'Wische oder drücke eine Richtung zum Start.':s.phase==='paused'?'Pausiert':'Wische vor der Kurve in die nächste Richtung.'
+  get('Hint').textContent=s.phase==='ready'?'Zum Start den Stick bewegen.':s.phase==='paused'?'Pausiert':'Vor der Kurve die Richtung wählen.'
   if(end()){
    get('Keys').hidden=true
    get('Hint').innerHTML='<b>'+(s.phase==='won'?'Alle Perlen geborgen!':'Keine Leben mehr')+'</b> <button onclick="active.restart()">Nochmal</button> '+
@@ -93,7 +137,7 @@
   if(s.phase==='running')raf=requestAnimationFrame(frame)
   else controls()
  }
- function run(){cancelAnimationFrame(raf);last=performance.now();lag=0;raf=requestAnimationFrame(frame)}
+ function run(){cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(frame)}
  function turn(d){
   if(!s||root.querySelector('dialog'))return
   const ready=s.phase==='ready'
@@ -118,11 +162,13 @@
    return replaceRound(M.maps[data.round.level].name,()=>start(i,false,true),()=>{if(running&&!document.hidden)pause()})
   }
   cancelAnimationFrame(raf)
-  s=resume?data.round:M.create(i);points=[];drag=null
+  releaseInput()
+  s=resume?data.round:M.create(i);lag=0;drag=null
   if(s.phase==='paused'){s.phase=s.before;delete s.before}
   save();root.classList.add('mazeGame')
-  root.innerHTML='<nav><button onclick="active.menu()">‹ Karten</button><b>'+M.maps[i].name+'</b><button onclick="active.restart()">Neu</button></nav><div id="mazeHud"></div><div id="mazeStage"><canvas width="624" height="816" aria-label="Rochen durch Wischen steuern"></canvas></div><div id="mazeKeys">'+
+  root.innerHTML='<nav><button onclick="active.menu()">‹ Karten</button><b>'+M.maps[i].name+'</b><button onclick="active.restart()">Neu</button></nav><div id="mazeHud"></div><div id="mazeStage"><canvas width="624" height="816" aria-label="Rochen durch Wischen steuern"></canvas></div><div id="mazeKeys"><div id="mazeStick" role="group" aria-label="Daumensteuerung"><span>✧</span></div>'+
    [2,3,1,0].map(j=>'<button aria-label="'+['Rechts','Unten','Links','Oben'][j]+'" onclick="active.turn('+M.dirs[j]+')">'+['→','↓','←','↑'][j]+'</button>').join('')+'</div><button id="mazePause" onclick="active.pause()">Pause</button><div id="mazeHint"></div>'+slot.warning()
+  bindStick(get('Stick'))
   // Handle touch releases even when the browser suppresses clicks after swiping.
   for(const b of root.querySelectorAll("#mazePause,#mazeKeys button")){
    b.addEventListener("touchend",e=>{
@@ -146,7 +192,7 @@
   window.scrollTo(0,0);scenery();render();controls()
   if(s.phase==='running')run()
  }
- function hide(){if(s?.phase==='running')pause()}
+ function hide(){releaseInput();if(s?.phase==='running')pause()}
  window.addEventListener('pagehide',hide)
  document.addEventListener('visibilitychange',()=>{if(document.hidden)hide()})
  games.push({id:'maze',title:'Riffkurier',type:'Labyrinth',art:()=>'◈ · ✧',progress:()=>data.done+' / 4 Karten',

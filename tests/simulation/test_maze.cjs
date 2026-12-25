@@ -40,6 +40,6 @@ turn.phase='paused'
 for(let i=0;i<60;i++)M.step(turn)
 assert.equal(turn.tick,1)
 turn.phase='running'
-while(turn.tick<27)M.step(turn)
+while(turn.tick<41)M.step(turn)
 assert.equal(turn.player,M.maps[0].start+2-M.W)
-assert.deepEqual(M.maps.map((_,i)=>M.stride(i)),[13,12,11,10])
+assert.deepEqual(M.maps.map((_,i)=>M.stride(i)),[20,19,18,17])

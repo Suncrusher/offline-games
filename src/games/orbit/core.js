@@ -1,21 +1,26 @@
 // Aurora Station. Positions use thousandths of one display unit, time is 60 Hz.
 const OrbitCore=(()=>{
- const types=['Energie','Takt','Radius','Fächer','Schild','Reparatur']
- const caps=[30,9,10,4,5,Infinity],base=[20,25,18,55,26,15]
+ const types=['Energie','Takt','Radius','Fächer','Schild','Reparatur','Bonus','Einkommen']
+ const caps=[30,9,10,4,5,Infinity,4,4],base=[20,25,18,55,26,15,80,45]
  const copy=o=>JSON.parse(JSON.stringify(o))
- const cost=(s,i)=>base[i]+(i===5?0:s.up[i]*(i===3?85:18))
+ const rank=(s,i)=>i===6?s.bonus||0:i===7?s.income||0:s.up[i]||0
+ const increments=[18,18,18,85,18,0,160,85]
+ const cost=(s,i)=>base[i]+rank(s,i)*increments[i]
+ const speeds=[1,1.5,2,3,0.5]
+ // Accumulate in thousandths of a tick, independent of display refresh.
+ const elapsed=(ms,speed)=>Math.min(150,Math.max(0,ms))*60*speed
  const radius=s=>100+13*Math.min(5,s.up[2])+3*Math.max(0,s.up[2]-5)
  const capacity=s=>100+20*s.up[4]
  const count=s=>8+2*s.level
  const damage=s=>10+5*Math.min(7,s.up[0])+2*Math.max(0,s.up[0]-7)
  const interval=s=>Math.max(8,27-3*Math.min(5,s.up[1])-Math.max(0,s.up[1]-5))
  function create(){
-  return {level:1,credits:0,hp:100,up:[0,0,0,0,0],seed:371,ends:[],kills:0,phase:'dock',units:[]}
+  return {level:1,bonus:0,income:0,earnedTicks:0,credits:0,hp:100,up:[0,0,0,0,0],seed:371,ends:[],kills:0,phase:'dock',units:[]}
  }
  function enter(s){
   if(s.phase!=='dock')return false
   // The immutable start record is taken after shopping, before any rewards.
-  s.ends.push([s.credits,s.hp,...s.up,s.seed,s.kills])
+  s.ends.push([s.credits,s.hp,...s.up,s.seed,s.kills,s.bonus||0,s.income||0,s.earnedTicks||0])
   Object.assign(s,{phase:'running',tick:0,spawned:0,cool:0,nova:0,units:[]})
   return true
  }
@@ -28,15 +33,17 @@ const OrbitCore=(()=>{
   const n=midpoint(best),snap=best?.starts[n-1]
   if(n<2||!snap)return null
   const s=create()
-  Object.assign(s,{level:n,credits:snap[0],hp:snap[1],up:snap.slice(2,7),seed:snap[7],kills:snap[8],ends:copy(best.starts.slice(0,n-1))})
+  Object.assign(s,{level:n,credits:snap[0],hp:snap[1],up:snap.slice(2,7),seed:snap[7],kills:snap[8],bonus:snap[9]||0,income:snap[10]||0,earnedTicks:snap[11]||0,ends:copy(best.starts.slice(0,n-1))})
   enter(s);return s
  }
  function buy(s,i){
   if(!['dock','running'].includes(s.phase)||!Number.isInteger(i)||i<0||i>=types.length)return false
   const price=cost(s,i)
-  if(price>s.credits||(i===5?s.hp===capacity(s):s.up[i]>=caps[i]))return false
+  if(price>s.credits||(i===5?s.hp===capacity(s):rank(s,i)>=caps[i]))return false
   s.credits-=price
   if(i===5)s.hp=Math.min(capacity(s),s.hp+35)
+  else if(i===6)s.bonus=rank(s,i)+1
+  else if(i===7)s.income=rank(s,i)+1
   else{ s.up[i]++;if(i===4)s.hp+=20 }
   return true
  }
@@ -51,7 +58,7 @@ const OrbitCore=(()=>{
   u.hp-=n
   out.push({type:'hit',unit:{...u}})
   if(u.hp<=0){
-   const value=[5,5,8,15][u.kind]
+   const value=[5,5,8,15][u.kind]+rank(s,6)
    s.credits+=value;s.kills++
    out.push({type:'break',unit:{...u},value})
   }
@@ -69,6 +76,11 @@ const OrbitCore=(()=>{
   if(s.phase!=='running')return out
   if(s.tick%Math.max(13,55-3*s.level)===0&&s.spawned<count(s))spawn(s)
   s.tick++
+  if(s.income){
+   // Fractional credits survive wave changes, purchases and checkpoints.
+   s.earnedTicks=(s.earnedTicks||0)+s.income
+   if(s.earnedTicks>=60){s.credits++;s.earnedTicks-=60}
+  }
   if(s.cool)s.cool--
   if(s.nova)s.nova--
   for(const u of s.units){
@@ -91,5 +103,5 @@ const OrbitCore=(()=>{
   else if(s.spawned===count(s)&&!s.units.length){s.level++;s.phase='dock'}
   return out
  }
- return {create,enter,step,pulse,buy,record,restore,midpoint,interval,damage,radius,capacity,cost,count,types,caps}
+ return {rank,speeds,elapsed,create,enter,step,pulse,buy,record,restore,midpoint,interval,damage,radius,capacity,cost,count,types,caps}
 })()

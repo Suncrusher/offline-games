@@ -30,3 +30,10 @@ Die ersten Stufen bleiben unverändert. Die nächste Stufe kostet den Grundpreis
 | Ziele | 4 | 55 / +85 | Je ein weiteres Ziel bis zu fünf gleichzeitig |
 
 Wer nur Kraft kauft, kann von mehreren schnellen Objekten überrannt werden. Tempo und zusätzliche Ziele helfen gegen solche Gruppen. Gegner, Nova-Nachladezeit und Auszahlungen bleiben gleich. Bestehende Stufen gelten unverändert in laufenden Runden und im gespeicherten Bestlauf.
+
+## Einkommen und Spieltempo ab 3.0.3
+
+- **Bonus** bringt pro Stufe einen zusätzlichen Credit pro zerstörtem Objekt, auch durch Nova. Die vier Stufen kosten 80, 240, 400 und 560 Credits.
+- **Einkommen** bringt pro Stufe einen Credit pro aktiver Spielsekunde. Die vier Stufen kosten 45, 130, 215 und 300 Credits. Bruchteile bleiben bei Wellenwechsel, Kauf und Wiedereinstieg erhalten. In der Pause, zwischen Wellen und bei geschlossener App gibt es kein Einkommen.
+- **Spieltempo** schaltet kostenlos zwischen 1×, 1,5×, 2×, 3× und 0,5× um. Die Einstellung bleibt auf diesem Gerät gespeichert. Alle Abläufe nutzen dieselben 60 Schritte pro Spielsekunde. Takt bestimmt weiterhin die Impulsrate der Station.
+- Alte Spielstände beginnen bei beiden neuen Verbesserungen mit Stufe 0. Die bisherigen neun Werte eines Wellenstarts behalten ihre Position. Angehängt werden Bonus, Einkommen und der Rest in Sechzigstel-Credits.

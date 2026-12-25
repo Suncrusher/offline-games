@@ -66,3 +66,43 @@ assert.deepEqual(legacy.up,[8,6,6,3,5])
 shop.level=150
 O.enter(shop);wave(shop);assert.equal(shop.phase,'lost')
 assert(Number.isSafeInteger(shop.credits))
+
+// Version 3.0.2 snapshots end at kills. No extra income for legacy ticks.
+const oldStart=[125,100,0,0,0,0,0,371,0]
+const eco=O.restore({level:4,starts:[oldStart,oldStart,oldStart,oldStart]})
+assert.deepEqual([eco.bonus,eco.income,eco.earnedTicks],[0,0,0])
+assert(O.buy(eco,6)&&O.buy(eco,7));assert.equal(eco.credits,0)
+assert(!O.buy(eco,7))
+for(let n=0;n<59;n++)O.step(eco)
+assert.equal(eco.credits,0)
+eco.phase='paused';O.step(eco);assert.equal(eco.earnedTicks,59)
+eco.phase='running';O.step(eco);assert.equal(eco.credits,1)
+const rewards=O.pulse(eco).filter(e=>e.type==='break')
+assert.equal(rewards.length,2);assert.equal(eco.credits,13)
+assert(!O.pulse(eco).length)
+const restored=copy(eco)
+while(eco.phase==='running'){O.step(eco);O.step(restored)}
+assert.deepEqual(eco,restored)
+O.enter(eco)
+assert.deepEqual(O.restore({level:6,starts:eco.ends}),eco)
+for(const i of [6,7]){
+ eco.credits=10000
+ while(O.rank(eco,i)<O.caps[i]){
+  const budget=eco.credits,price=O.cost(eco,i)
+  assert(O.buy(eco,i));assert.equal(eco.credits,budget-price)
+ }
+ assert(!O.buy(eco,i))
+}
+let reference
+for(const fps of [30,60,90,120])for(const speed of O.speeds){
+ const r=O.create();r.bonus=2;r.income=3;O.enter(r)
+ let lag=0
+ for(let frame=0;frame<6*fps/speed;frame++){
+  lag+=O.elapsed(1000/fps,speed)
+  while(lag>=999.999999){lag-=1000;O.step(r)}
+ }
+ assert.equal(r.tick,360)
+ assert.equal(r.credits,r.kills*7+18)
+ reference??=r;assert.deepEqual(r,reference)
+}
+console.log('Economy, legacy midpoint and 20 speed/refresh combinations OK')

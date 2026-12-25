@@ -99,3 +99,33 @@ with sync_playwright() as tool:
     assert saved()['up']==[8,6,6,3,5] and saved()['credits']==406
     if os.getenv('UPGRADE_SHOT'):p.screenshot(path=os.environ['UPGRADE_SHOT'])
     print('legacy attack caps, shop prices and reload OK')
+    # Old five-upgrade save, new controls, fixed-step speed and save throttling.
+    p=b.new_page(offline=True,has_touch=True,is_mobile=True,viewport=dict(width=360,height=800))
+    p.add_init_script('('+probe+')()')
+    p.goto((Path(__file__).resolve().parents[2]/'assets/index.html').as_uri())
+    p.evaluate("""()=>{
+      const r=OrbitCore.create();r.credits=125
+      delete r.bonus;delete r.income;delete r.earnedTicks
+      localStorage['orbit.state']=JSON.stringify(r)
+    }""")
+    p.reload();hit('#orbit');hit('#orbitResume')
+    hit('#orbitShop button',6);hit('#orbitShop button',7)
+    assert saved()['credits']==0 and saved()['income']==saved()['bonus']==1
+    for label in ['1,5×','2×','3×']:
+        hit('#orbitSpeed')
+        assert label in p.locator('#orbitSpeed').inner_text()
+    p.reload();hit('#orbit');hit('#orbitResume')
+    assert '3×' in p.locator('#orbitSpeed').inner_text()
+    hit('#orbitGo')
+    p.evaluate("""()=>{
+     const write=Storage.prototype.setItem;window.writes=0
+     Storage.prototype.setItem=function(k,v){if(k==='orbit.state')writes++;return write.call(this,k,v)}
+     advance(10)
+    }""")
+    assert p.evaluate('writes<=2')
+    hit('#orbitGo')
+    r=saved()
+    assert r['credits']==r['kills']*6+r['tick']//60
+    hit('#orbitSpeed');p.evaluate('advance()')
+    assert saved()==r and '0,5×' in p.locator('#orbitSpeed').inner_text()
+    print('economy, pause, speed preference and write rate OK')
