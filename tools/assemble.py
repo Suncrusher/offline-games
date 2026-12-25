@@ -12,6 +12,8 @@ MODULES = [
     'src/games/reef/core.js',
     'src/games/reef/sound.js',
     'src/games/reef/index.js',
+    'src/games/pearls/core.js',
+    'src/games/pearls/index.js',
 ]
 files = [ROOT / name for name in MODULES]
 shell = (ROOT / 'src/shell.html').read_text(encoding='utf-8')

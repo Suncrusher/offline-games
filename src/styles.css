@@ -198,3 +198,20 @@ main.solitaire{align-self:flex-start;max-width:540px;padding:max(8px,env(safe-ar
  .celebration{box-shadow:inset 0 0 0 5px #ffd971,0 0 18px #ffcf57}
  .victory{border:3px solid #ffdd82}
 }
+
+main.pearlGame{max-width:520px;width:96vw;padding:6px 0}
+.pearlGame nav{font-size:16px}
+.pearlGame button,.reefConfirm button{min-height:44px}
+#pearlCount{font-weight:600;color:#ffe49a;margin:6px}
+#pearlStage{position:relative;isolation:isolate;width:min(100%,max(238px,calc(73.77vh - 142px)));width:min(100%,max(238px,calc(73.77dvh - 142px)));margin:0 auto}
+#pearlStage canvas{width:100%;display:block;touch-action:none;cursor:crosshair;border-radius:22px;box-shadow:0 4px 15px #00172d}
+#pearlStage canvas.dim{opacity:.45}
+#pearlResult{position:absolute;inset:50% 4% auto;transform:translateY(-50%);padding:12px;background:#0a2b43ef;border:1px solid #8effda;border-radius:16px}
+#pearlResult h2{color:#ffe6a1;margin:2px 0 10px}
+#pearlResult button{padding:6px}
+#pearlPause{min-width:44%;margin-top:8px}
+#pearlNotice{margin:5px 0}
+@media(orientation:landscape) and (min-width:620px){
+ main.pearlGame{display:grid;grid-template-columns:1fr 300px;align-items:center;max-width:950px;column-gap:14px}
+ #pearlStage{grid-area:1/1/5/2;width:min(100%,70vh)}
+}
