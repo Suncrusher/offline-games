@@ -4,7 +4,7 @@
 
 ## Projektstruktur
 
-- `src/` enthält das Menü, Styles, den Service Worker, gemeinsame Funktionen in `shared/` und sieben Module in `games/`.
+- `src/` enthält das Menü, Styles, den Service Worker, gemeinsame Funktionen in `shared/` und zehn Module in `games/`.
 - `tools/` bündelt die Build-Skripte. Die Einstiegspunkte im Projektstamm bleiben stabil.
 - `android/` enthält WebView, Manifest, APK-Build und Signaturprüfung.
 - `tests/` trennt Browser, Integration und deterministische Simulation.
@@ -17,7 +17,7 @@ Build auf Linux x86_64 mit Java 21 inklusive keytool, Python 3, bash, curl, open
 
     bash build.sh
 
-Das Skript lädt beim ersten Lauf die festgelegten Versionen von AAPT2, Android-API-Stubs, ECJ, dx und apksig von Google und Maven Central nach ../kit. Es erzeugt ../Spielbucht-2.9.apk und prüft die Signatur. Für einen eigenen Build wird dort ein eigener Schlüssel generiert. ../kit/key.p12 und ../kit/password privat sichern, nie einchecken. Ausschließlich der bisherige Schlüssel erlaubt Updates der gelieferten APK. Für neue Releases versionCode erhöhen. Das Buildverfahren ist wiederholbar, Binärdateien sind durch Signatur und Zeitstempel nicht bytegleich.
+Das Skript lädt beim ersten Lauf die festgelegten Versionen von AAPT2, Android-API-Stubs, ECJ, dx und apksig von Google und Maven Central nach ../kit. Es erzeugt ../Spielbucht-3.0.apk und prüft die Signatur. Für einen eigenen Build wird dort ein eigener Schlüssel generiert. ../kit/key.p12 und ../kit/password privat sichern, nie einchecken. Ausschließlich der bisherige Schlüssel erlaubt Updates der gelieferten APK. Für neue Releases versionCode erhöhen. Das Buildverfahren ist wiederholbar, Binärdateien sind durch Signatur und Zeitstempel nicht bytegleich.
 
 ## Tests
 
@@ -41,6 +41,13 @@ Das Skript lädt beim ersten Lauf die festgelegten Versionen von AAPT2, Android-
     python3 tests/browser/test_awards.py
     python3 tests/browser/test_pearls.py
     node tests/simulation/test_pearls.cjs
+    node tests/simulation/test_four.cjs
+    node tests/simulation/test_maze.cjs
+    node tests/simulation/test_orbit.cjs
+    python3 tests/browser/test_four.py
+    python3 tests/browser/test_maze.py
+    python3 tests/browser/test_orbit.py
+    python3 tests/integration/test_collection.py
     node tests/simulation/test_reef.cjs
 
 Der separate Kerntest test_reef.cjs benötigt Node.js ab 18, keine zusätzlichen Pakete. test_reef.py prüft die Offline-PWA mit Maus und Touch und beschleunigt längere Wellen über den Bildtakt.
@@ -58,10 +65,10 @@ Für die normale Installation genügt die signierte APK. Zum Selbstbauen Ubuntu 
     git clone https://github.com/Suncrusher/offline-games.git
     cd offline-games
     bash build.sh
-    sha256sum ../Spielbucht-2.9.apk
+    sha256sum ../Spielbucht-3.0.apk
     explorer.exe ..
 
-Die APK aus dem übergeordneten Ordner auf das Telefon übertragen. Ein eigener Build ohne vorhandenes Schlüsselpaar ist separat signiert. Er kann die gelieferte App nicht aktualisieren. Zum Erhalt der Spielstände die vorhandene Installation und deren Daten behalten. Version 2.9 nutzt Paket de.spielbucht.puzzle und Versionscode 11.
+Die APK aus dem übergeordneten Ordner auf das Telefon übertragen. Ein eigener Build ohne vorhandenes Schlüsselpaar ist separat signiert. Er kann die gelieferte App nicht aktualisieren. Zum Erhalt der Spielstände die vorhandene Installation und deren Daten behalten. Version 3.0 nutzt Paket de.spielbucht.puzzle und Versionscode 12.
 
 ## GitHub Pages
 

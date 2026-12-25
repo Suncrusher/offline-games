@@ -4,12 +4,15 @@
 
 **[Jetzt spielen](https://suncrusher.github.io/offline-games/) · [Android herunterladen](https://github.com/Suncrusher/offline-games/releases/latest)**
 
-Sieben Spiele für kurze Pausen und lange Runden. Die Web-App läuft nach dem ersten vollständigen Laden offline, die Android-App direkt nach der Installation. Deine Spielstände bleiben auf deinem Gerät. Kein Konto, keine Werbung, keine Telemetrie.
+Zehn Spiele für kurze Pausen und lange Runden. Die Web-App läuft nach dem ersten vollständigen Laden offline, die Android-App direkt nach der Installation. Deine Spielstände bleiben auf deinem Gerät. Kein Konto, keine Werbung, keine Telemetrie.
 
 ## Was möchtest du spielen?
 
 | Spiel | Deine Aufgabe |
 | --- | --- |
+| **Vier gewinnt** | Verbinde vier Steine gegen den Computer oder eine zweite Person am selben Gerät. Zwei Computerstärken stehen zur Wahl. |
+| **Riffkurier** | Führe deinen Rochen durch vier Labyrinthe. Sammle Perlen und vertreibe die Jäger mit einer Sonnenperle. |
+| **Aurora** | Verteidige die Orbitalstation. Kaufe mit verdienten Credits Verbesserungen und löse eine Nova aus. Nach einer Niederlage kannst du in der Mitte deines Bestlaufs wieder einsteigen. |
 | **Perlenstrom** | Ziele aus der Mitte auf die rollende Kette. Bilde Dreiergruppen und nutze die Lücken für Kaskaden, bevor die Perlen im Strudel verschwinden. Sechs Bahnen warten auf dich. |
 | **Riffwacht** | Schütze den Leuchtturm auf acht Karten. Kombiniere sechs Türme und überstehe je nach Karte 10 bis 25 Wellen. |
 | **Gezeiten** | Tausche benachbarte Steine und löse Kaskaden aus. Schaffst du alle zwölf Level mit den verfügbaren Zügen? |

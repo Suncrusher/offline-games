@@ -18,7 +18,10 @@ with sync_playwright() as t:
         assert saved()['end']==1 and p.locator('.linked').count()==4
         assert p.locator('.linked').first.evaluate('el=>el.getAnimations().length>0')
         p.reload();hit('#four');hit('.entry',2)
-        hit('.fourBoard button',3);hit('nav button')
+        # Exit in the same event turn, independent of browser process scheduling.
+        p.evaluate('''()=>document.addEventListener("click",()=>document.querySelector("nav button").click(),{once:true})''')
+        hit('.fourBoard button',3)
+        p.locator('#fourResume').wait_for()
         p.wait_for_timeout(650)
         assert saved()['a'].count(2)==0
         hit('#fourResume');p.reload();hit('#four');hit('#fourResume')

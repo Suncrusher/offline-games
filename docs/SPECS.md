@@ -51,3 +51,9 @@ Erfolge werden erst nach der regulären Speicherung angezeigt. Ein erneuter Aufr
 - 2048 hebt den ersten Zielstein hervor. Der Wert `continued` verhindert eine Wiederholung im freien Spiel.
 - Block-Puzzle feiert fünf und zehn Linien. Die Zwischenmarke blockiert keinen weiteren Zug. Eine Niederlage löst keine Feier aus.
 - Solitaire behält seinen Kartenfächer.
+
+## Neue Spiele ab Version 3.0
+
+- [Vier gewinnt](FOUR.md) für eine oder zwei Personen am selben Gerät
+- [Riffkurier](MAZE.md) mit vier Labyrinthen
+- [Aurora](ORBIT.md) mit Orbitalstation und Bestlauf-Wiedereinstieg
