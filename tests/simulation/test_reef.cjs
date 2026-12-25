@@ -48,14 +48,14 @@ for(let map=0;map<R.maps.length;map++){
  }
  for(let wave=1;wave<=m.rounds;wave++){
   for(let pad=0;pad<m.pads.length;pad++){
-   if(!s.towers[pad])issue('build',{pad,kind:[0,2,3,1,5,4][pad%6]})
+   if(!s.towers[pad])issue('build',{pad,kind:(map<2?[0,2,3,1,5,4]:map<10?[0,2,5,4,5,2]:[2,4,5,5,2,5])[pad%6]})
    if(!s.towers[pad])break
    if(pad>=1)for(const t of s.towers)issue('upgrade',{id:t.id})
   }
   assert(s.gold>=0)
   issue('wave')
   while(s.phase==='wave'){
-   assert(s.tick<20000)
+   assert(s.tick<60000)
    for(let e of R.step(s))if(e.type==='shot')shots.add(e.kind)
    if(s.units.some(u=>u.slow))slowed=true
    if(s.tick===115)snap=copy(s)
@@ -91,3 +91,23 @@ for(let kind=0;kind<6;kind++){
  if(kind===5)assert.equal(s.units[3].hp,136)
 }
 console.log('6 shot types OK')
+
+assert.equal(R.maps.length,16)
+assert.equal(new Set(R.maps.map(m=>m.name)).size,16)
+for(let i=8;i<16;i++){
+ const m=R.maps[i]
+ assert.equal(R.waveFor(i,m.rounds).split('3').length-1,2)
+ assert(m.path.every(([x,y])=>x>=0&&y>=0&&x<m.width&&y<m.height))
+}
+// A pre-3.1 snapshot has no challenge flag. Preserve the original boss penalty.
+for(const legacy of [true,false]){
+ const s=R.create(7)
+ if(legacy)delete s.challenge
+ s.phase='wave';s.wave=25;s.spawned=R.waveFor(7,25,!legacy).length
+ s.units=[{kind:3,d:99999,hp:50,slow:0}]
+ R.step(s)
+ assert.equal(s.life,legacy?5:3)
+ assert.equal(s.phase,'won')
+}
+assert.equal(R.waveFor(7,25,false),'120212112202122012223')
+assert(!R.waveFor(7,10,false).includes('3')&&R.waveFor(7,10).includes('3'))

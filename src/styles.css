@@ -290,3 +290,10 @@ main.orbitGame{width:96vw;max-width:540px;padding:6px 0}
  #orbitShop b,#orbitShop span,#orbitShop em{font-size:13px}
  .orbitGame #orbitHint{margin:1px}
 }
+.reefAtlas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.reefAtlas h2{grid-column:1/-1;text-align:left;font-size:16px;color:#8ff2d9;margin:12px 0 0}
+.reefAtlas .entry{margin:0;width:100%;padding:8px 2px;display:block;text-align:center;font-size:16px;font-weight:600}
+.reefAtlas .entry div{width:100%;gap:12px;font-size:16px}
+.reefAtlas svg{width:54px;height:36px;color:#8ff2d9}
+.reefAtlas small{font-size:12px;font-weight:400}
+.reefAtlas button:disabled{opacity:.65}

@@ -21,8 +21,13 @@
   observer?.disconnect();root.classList.remove("reefGame");checkpoint();stop();state=null
   root.innerHTML='<button onclick="home()">‹ Spielbucht</button><h1>Riffwacht</h1><strong>TOWER DEFENSE</strong><p>Verteidige den Leuchtturm gegen immer stärkere Wellen.</p>'+
    (saved?'<button class="hot" id="reefResume" onclick="active.resume()">Fortsetzen · '+R.maps[saved.map].name+' · Welle '+saved.wave+'</button>':'')+
-   R.maps.map((m,i)=>'<button class="entry" '+(i>done?'disabled':'')+' onclick="active.start('+i+')"><div>'+(i<done?'✓':'0'+(i+1))+'</div><span>'+m.name+'<br><small>'+m.width+' × '+m.height+' · '+m.rounds+' Wellen'+'</small></span>'+(i>done?'–':'›')+'</button>').join('')+
-   '<p>Wähle einen Bauplatz mit + und kaufe einen Turm. Jeder Durchbruch kostet ein Leben. Siege öffnen die nächste Karte.</p>'+warning()
+   '<div class="reefAtlas">'+R.maps.map((m,i)=>{
+    const region=i%4?'':'<h2>'+['Küsten · Einstieg','Inseln · Fortgeschritten','Sunde · Anspruchsvoll','Tiefsee · Experte'][i/4]+'</h2>'
+    const route='<svg aria-hidden="true" viewBox="-1 -1 '+(m.width+1)+' '+(m.height+1)+'"><polyline fill="none" stroke="currentColor" stroke-width=".65" stroke-linejoin="round" points="'+m.path.join(' ')+'"/></svg>'
+    return region+'<button class="entry" '+(i>done?'disabled':'')+' onclick="active.start('+i+')">'+
+     '<div>'+String(i+1).padStart(2,'0')+(i<done?' ✓':'')+route+'</div><span>'+m.name+
+     '<br><small>'+m.width+' × '+m.height+' · '+m.rounds+' Wellen</small></span></button>'
+   }).join('')+'</div><p>Tippe auf + zum Bauen. Ein Durchbruch kostet ein Leben. Ab dem Mondriff kosten Bosse in neuen Partien drei Leben. Siege öffnen die nächste Karte.</p>'+warning()
  }
  const map=()=>R.maps[state.map]
  const tower=()=>state.towers.find(t=>t.pad===selected)
@@ -37,7 +42,7 @@
   sea=document.createElement('canvas');sea.width=ctx.canvas.width;sea.height=ctx.canvas.height
   const c=sea.getContext('2d'),m=map()
   const g=c.createLinearGradient(0,0,sea.width,sea.height)
-  g.addColorStop(0,['#16777d','#36587c','#374478','#147c75','#247598','#416786','#175c7f','#493979'][state.map]);g.addColorStop(1,'#082e46')
+  g.addColorStop(0,['#16777d','#36587c','#374478','#147c75','#247598','#416786','#175c7f','#493979','#147070','#316398','#456173','#385487','#633d83','#116b67','#322d6e','#492853'][state.map]);g.addColorStop(1,'#082e46')
   c.fillStyle=g;c.fillRect(0,0,sea.width,sea.height)
   c.lineCap='round';c.lineJoin='round'
   for(let i=0;i<sea.width*sea.height/6500;i++){
@@ -293,7 +298,9 @@
   }
   if(!end&&!paused&&selected<0){
    const w=s.phase==='ready'?s.wave+1:s.wave
-   info+=(w===map().rounds?' · Finale mit Boss':' · '+R.waveFor(s.map,w).length+' Gegner')
+   const pack=R.waveFor(s.map,w,!!s.challenge)
+   const bosses=pack.split('3').length-1
+   info+=bosses?' · '+(bosses===2?'2 Bosse':'Boss')+(s.challenge&&s.map?' (−3 ♥)':''):' · '+pack.length+' Gegner'
   }
   ui.actions.classList.toggle('shop',selected>=0&&!t&&!paused&&!end)
   ui.info.textContent=info

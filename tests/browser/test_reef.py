@@ -28,7 +28,7 @@ def check(b,url,touch,width):
     def wave():hit('#reefWave')
     def enter():
         hit('#reef')
-        assert p.locator('.entry:disabled').count()==7
+        assert p.locator('.entry:disabled').count()==15
         hit('.entry')
     enter()
     assert p.locator('.pad').count()==8
@@ -103,7 +103,7 @@ def check(b,url,touch,width):
     p.evaluate('advance()')
     p.reload()
     hit('#reef')
-    assert p.locator('.entry:disabled').count()==6
+    assert p.locator('.entry:disabled').count()==14
     p.evaluate('localStorage["reef.done"]="7"')
     p.reload();hit('#reef');hit('.entry',7);hit('dialog button',1)
     assert 'Tiefenkrone' in p.locator('nav').inner_text()

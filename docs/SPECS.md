@@ -14,7 +14,20 @@ Block-Puzzle, 2048, Sudoku und Solitaire sichern jeweils die aktuelle Partie nac
 
 Die drei bisherigen Karten behalten Indizes, Wege und Bauplätze. reef.done enthält den höchsten Abschluss (0 bis 8). reef.state speichert einen einzelnen JSON-Zwischenstand der Simulation v2. Bauen, Wellenstart, Pause, Hintergrundwechsel und Wellenende sichern den Zustand. Fortsetzen einer laufenden Welle öffnet diese pausiert. Nur die ausdrückliche Bestätigung „Partie ersetzen“ verwirft beim Neustart oder Kartenwechsel den offenen Stand. Abbrechen ist die Vorauswahl und lässt die gespeicherten Daten unverändert. Ein Ergebnis löscht den Zwischenstand. Im Hochformat wird die Ansicht gedreht. Wegkoordinaten und Bauplatz-IDs bleiben gleich.
 
-Die acht Karten wachsen von 9 × 7 bis 14 × 11 Feldern. Sie umfassen 10, 12, 15, 18, 20, 22, 24 und 25 Wellen. Die letzte endet mit einem großen Gegner. Start mit sechs Leben und 100 Gold, ab Karte vier je 15 zusätzlich pro Karte. Gegner folgen den Pfeilen vom Strudel zum Leuchtturm. Durchbrüche kosten je ein Leben. Gegner bringen 5 bzw. 10 Gold, Zwischenwellen 20. Verkauf erstattet abgerundet 75 Prozent. Die Lupe öffnet einen verschiebbaren Ausschnitt. Tempo 2× ändert nur den Takt der Anzeige und Fortschaltung, keine Spielregeln.
+Die 16 Karten wachsen von 9 × 7 bis 19 × 15 Feldern. Die Auswahl zeigt die Routen in vier Regionen.
+
+| Region | Karten in Freischaltreihenfolge | Wellen |
+|---|---|---|
+| Küsten | Sonnenbucht, Mondriff, Sturmkap, Korallentor | 10, 12, 15, 18 |
+| Inseln | Perlensund, Nebelhafen, Lagunentor, Tiefenkrone | 20, 22, 24, 25 |
+| Sunde | Muschelpass, Gezeitenfall, Wrackgarten, Klippenbogen | 26, 26, 27, 28 |
+| Tiefsee | Quallensee, Nordlichtkai, Nachtatoll, Abgrundtor | 29, 30, 31, 32 |
+
+Sonnenbucht bleibt der Einstieg. Auf allen weiteren Karten wechseln ab Welle sechs schnelle und gepanzerte Gruppen. Je nach Region kommen Zwischenbosse in jeder sechsten, fünften oder vierten Welle ab Welle sechs. Auf den acht neuen Karten kommen im Finale zwei Bosse. Ein Boss kostet bei Durchbruch drei Leben, ein normaler Gegner eines. Widerstand steigt über zwölf Wellen an, danach wächst nur der Grundwert weiter.
+
+Die Karten 1–8 behalten alle Wege und Bauplatznummern. Nur neue Partien erhalten das Merkmal `challenge: true`. Ohne dieses Merkmal gelten bis zum Ende der Partie die bisherigen Wellen, Gegnerwerte und ein Leben Verlust pro Durchbruch. `reef.done = 8` öffnet unmittelbar den Muschelpass.
+
+Start mit sechs Leben und 100 Gold, ab Karte vier je 15 zusätzlich pro Karte. Gegner folgen den Pfeilen vom Strudel zum Leuchtturm. Gegner bringen 5 bzw. 10 Gold, Zwischenwellen 20. Verkauf erstattet abgerundet 75 Prozent. Die Lupe öffnet einen verschiebbaren Ausschnitt. Tempo 2× ändert nur den Takt der Anzeige und Fortschaltung, keine Spielregeln.
 
 Harpune (40) feuert rasch, Frost (45) halbiert das Tempo für 24 Ticks, Mörser (60) trifft Gegner im Umkreis. Blitz (65) springt bis zu zweimal weiter. Blase (55) bremst Gruppen für 12 Ticks. Kristall (80) trifft weit und wirkt doppelt gegen Panzer und Boss. Jeder Turm lässt sich bis Stufe 3 verbessern. Der Kern berechnet sofortige Treffer, die Anzeige illustriert sie separat mit eigenen Effekten. Reduzierte Bewegung schaltet Effekte aus.
 

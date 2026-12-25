@@ -14,7 +14,7 @@ Zehn Spiele für kurze Pausen und lange Runden. Die Web-App läuft nach dem erst
 | **Riffkurier** | Führe deinen Rochen durch vier Labyrinthe. Sammle Perlen und vertreibe die Jäger mit einer Sonnenperle. |
 | **Aurora** | Verteidige die Orbitalstation. Kaufe mit verdienten Credits Verbesserungen und löse eine Nova aus. Nach einer Niederlage kannst du in der Mitte deines Bestlaufs wieder einsteigen. |
 | **Perlenstrom** | Ziele aus der Mitte auf die rollende Kette. Bilde Dreiergruppen und nutze die Lücken für Kaskaden, bevor die Perlen im Strudel verschwinden. Sechs Bahnen warten auf dich. |
-| **Riffwacht** | Schütze den Leuchtturm auf acht Karten. Kombiniere sechs Türme und überstehe je nach Karte 10 bis 25 Wellen. |
+| **Riffwacht** | Schütze den Leuchtturm auf 16 Karten. Kombiniere sechs Türme und überstehe je nach Karte 10 bis 32 Wellen mit Zwischenbossen und Doppelfinale. |
 | **Gezeiten** | Tausche benachbarte Steine und löse Kaskaden aus. Schaffst du alle zwölf Level mit den verfügbaren Zügen? |
 | **Block-Puzzle** | Platziere Formen im 8×8-Feld. Eine geschickt geschlossene Reihe und Spalte zählt doppelt. Dein Ziel sind zehn Linien. |
 | **2048** | Wische gleich große Zahlen zusammen. Nach dem ersten 2048-Stein kannst du weiterspielen. |
