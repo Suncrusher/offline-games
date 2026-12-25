@@ -32,7 +32,7 @@
    range(7).map(x=>'<button aria-label="Spalte '+(x+1)+'" '+(s.end||cpu()||s.a[x]?'disabled':'')+' onclick="active.drop('+x+')">'+
     range(6).map(y=>{
      const i=y*7+x
-     return '<span style="--drop:'+(-(y+1)*108)+'%" class="disc d'+s.a[i]+(last===i?' falling':'')+(s.line?.includes(i)?' linked':'')+'">'+(['','●','◆'][s.a[i]])+'</span>'
+     return '<span class="fourSlot"><span style="--drop:'+(-(y+1)*108)+'%" class="disc d'+s.a[i]+(last===i?' falling':'')+(s.line?.includes(i)?' linked':'')+'">'+(['','●','◆'][s.a[i]])+'</span></span>'
     }).join('')+'</button>').join('')+'</div>'+
    (s.end?'<button class="hot" onclick="active.start('+s.mode+')">Nochmal</button>':'<p>Tippe eine Spalte an · ● Koralle und ◆ Gold</p>')+slot.warning()
   if(last>=0&&s.line)root.querySelector('.fourBoard').classList.add('fourWin')
