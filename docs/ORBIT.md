@@ -17,3 +17,16 @@ Bei einer Niederlage bleibt der Rekord erhalten. Ab einem besten Level von vier 
 Der Lautsprecher wechselt von 25 % auf Aus, 10 %, 50 % und wieder 25 %. Die Einstellung liegt in `orbit_audio.state`. Acht mit Sound erstellte Effekte sind lokal eingebettet. Die Wiedergabe beginnt erst nach Interaktion. Gefechtsgeräusche haben mindestens 155 Millisekunden Abstand und höchstens zwei Stimmen gleichzeitig. Pause und Hintergrundwechsel beenden die Wiedergabe.
 
 [Simulation und Bestlaufprüfung](../tests/simulation/test_orbit.cjs) · [Browserprüfung](../tests/browser/test_orbit.py)
+
+## Ausbau ab 3.0.2
+
+Die ersten Stufen bleiben unverändert. Die nächste Stufe kostet den Grundpreis plus einen festen Zuschlag pro bereits gekaufter Stufe.
+
+| System | Stufen | Preis ab / Zuschlag | Wirkung |
+|---|---:|---:|---|
+| Kraft | 30 | 20 / +18 | Ab 10 Energie siebenmal +5, dann +2 bis 91 |
+| Tempo | 9 | 25 / +18 | Von 27 Takten pro Impuls fünfmal −3, dann −1 bis 8 Takte |
+| Radius | 10 | 18 / +18 | Ab 100 fünfmal +13, dann +3 bis 180 |
+| Ziele | 4 | 55 / +85 | Je ein weiteres Ziel bis zu fünf gleichzeitig |
+
+Wer nur Kraft kauft, kann von mehreren schnellen Objekten überrannt werden. Tempo und zusätzliche Ziele helfen gegen solche Gruppen. Gegner, Nova-Nachladezeit und Auszahlungen bleiben gleich. Bestehende Stufen gelten unverändert in laufenden Runden und im gespeicherten Bestlauf.

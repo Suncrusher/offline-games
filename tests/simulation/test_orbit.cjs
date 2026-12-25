@@ -40,3 +40,29 @@ O.enter(a);O.step(a);a.phase='paused'
 const paused=copy(a);assert(!O.buy(a,0));O.pulse(a);O.step(a);assert.deepEqual(a,paused)
 a.phase='running';assert(O.pulse(a).length>1);assert.equal(a.kills,1);assert(!O.pulse(a).length)
 console.log('replay, rewards, midpoint, upgrades, pause, pulse OK')
+
+// Exact budgets, rejected repeat buys and finite rate/range at the new limits.
+const shop=O.create()
+for(let i=0;i<5;i++){
+ let previous=0
+ while(shop.up[i]<O.caps[i]){
+  const price=O.cost(shop,i)
+  assert(price>previous)
+  previous=price
+  shop.credits=price-1
+  const before=copy(shop)
+  assert(!O.buy(shop,i));assert.deepEqual(shop,before)
+  shop.credits++
+  assert(O.buy(shop,i));assert.equal(shop.credits,0)
+ }
+ shop.credits=100000
+ assert(!O.buy(shop,i));assert.equal(shop.credits,100000)
+}
+assert.deepEqual([O.damage(shop),O.interval(shop),O.radius(shop),shop.up[3]+1],[91,8,180,5])
+const legacy={...O.create(),up:[7,5,5,2,5],credits:1000}
+assert.deepEqual([O.damage(legacy),O.interval(legacy),O.radius(legacy)],[45,12,165])
+for(let i=0;i<4;i++)assert(O.buy(legacy,i))
+assert.deepEqual(legacy.up,[8,6,6,3,5])
+shop.level=150
+O.enter(shop);wave(shop);assert.equal(shop.phase,'lost')
+assert(Number.isSafeInteger(shop.credits))

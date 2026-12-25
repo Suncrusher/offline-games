@@ -103,7 +103,7 @@ function orbitArt(canvas){
     const [x,y]=point(e.unit)
     if(e.type==='beam'){
      c.beginPath();c.moveTo(0,0);c.lineTo(x,y)
-     c.strokeStyle=['#48d7ff','#e2a0ff','#59ffbf'][s.up[3]];c.lineWidth=5;c.stroke()
+     c.strokeStyle=['#48d7ff','#e2a0ff','#59ffbf','#ffce67','#ff92cf'][s.up[3]];c.lineWidth=5;c.stroke()
      c.strokeStyle='#fff';c.lineWidth=1.6;c.stroke()
     }else if(e.type==='break'){
      if(!calm.matches)for(let i=0;i<10;i++)disk(c,x+Math.cos(i*2.4)*30*p,y+Math.sin(i*2.4)*30*p,2,colors[e.unit.kind])

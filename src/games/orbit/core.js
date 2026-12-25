@@ -1,13 +1,14 @@
 // Aurora Station. Positions use thousandths of one display unit, time is 60 Hz.
 const OrbitCore=(()=>{
  const types=['Energie','Takt','Radius','Fächer','Schild','Reparatur']
- const caps=[7,5,5,2,5,Infinity],base=[20,25,18,55,26,15]
+ const caps=[30,9,10,4,5,Infinity],base=[20,25,18,55,26,15]
  const copy=o=>JSON.parse(JSON.stringify(o))
  const cost=(s,i)=>base[i]+(i===5?0:s.up[i]*(i===3?85:18))
- const radius=s=>100+s.up[2]*13
+ const radius=s=>100+13*Math.min(5,s.up[2])+3*Math.max(0,s.up[2]-5)
  const capacity=s=>100+20*s.up[4]
  const count=s=>8+2*s.level
- const damage=s=>10+5*s.up[0]
+ const damage=s=>10+5*Math.min(7,s.up[0])+2*Math.max(0,s.up[0]-7)
+ const interval=s=>Math.max(8,27-3*Math.min(5,s.up[1])-Math.max(0,s.up[1]-5))
  function create(){
   return {level:1,credits:0,hp:100,up:[0,0,0,0,0],seed:371,ends:[],kills:0,phase:'dock',units:[]}
  }
@@ -77,7 +78,7 @@ const OrbitCore=(()=>{
   if(!s.cool){
    const targets=s.units.filter(u=>u.d<=radius(s)*1000).sort((a,b)=>a.d-b.d||a.id-b.id).slice(0,1+s.up[3])
    if(targets.length){
-    s.cool=27-3*s.up[1]
+    s.cool=interval(s)
     for(const u of targets){out.push({type:'beam',unit:{...u}});strike(s,u,damage(s),out)}
    }
   }
@@ -90,5 +91,5 @@ const OrbitCore=(()=>{
   else if(s.spawned===count(s)&&!s.units.length){s.level++;s.phase='dock'}
   return out
  }
- return {create,enter,step,pulse,buy,record,restore,midpoint,damage,radius,capacity,cost,count,types,caps}
+ return {create,enter,step,pulse,buy,record,restore,midpoint,interval,damage,radius,capacity,cost,count,types,caps}
 })()

@@ -81,3 +81,21 @@ with sync_playwright() as tool:
         assert not errors,errors
         print(w,'audio, pause, loss, exact midpoint, purchases, best protection OK',flush=True)
         p.close()
+    # A dock save at the previous attack limits. Reopen after each upgrade.
+    p=b.new_page(offline=True,has_touch=True,is_mobile=True,viewport=dict(width=360,height=800))
+    p.goto((Path(__file__).resolve().parents[2]/'assets/index.html').as_uri())
+    touch=True
+    p.evaluate("""()=>{const s=OrbitCore.create();s.up=[7,5,5,2,5];s.credits=1000;
+      localStorage['orbit.state']=JSON.stringify(s)}""")
+    for i,price in enumerate([146,115,108,225]):
+        p.reload();hit('#orbit');hit('#orbitResume')
+        button=p.locator('#orbitShop button').nth(i)
+        assert str(price) in button.inner_text()
+        before=saved()['credits']
+        hit('#orbitShop button',i)
+        assert saved()['credits']==before-price
+        assert p.evaluate('[...orbitShop.children].every(b=>b.scrollWidth<=b.clientWidth)')
+    p.reload();hit('#orbit');hit('#orbitResume')
+    assert saved()['up']==[8,6,6,3,5] and saved()['credits']==406
+    if os.getenv('UPGRADE_SHOT'):p.screenshot(path=os.environ['UPGRADE_SHOT'])
+    print('legacy attack caps, shop prices and reload OK')

@@ -56,18 +56,24 @@
    get('Hint').textContent='Bestlauf · Level '+best.level
    return
   }
-  const details=['+5 Energie','Schneller','+13 Reichweite','+1 Ziel','+20 Maximum','+35 Hülle']
+  const rate=x=>(60/O.interval(x)).toFixed(1).replace('.',',')
+  const values=[O.damage,rate,O.radius,x=>x.up[3]+1,O.capacity,x=>x.hp]
+  const details=['Energie pro Treffer','Impulse pro Sekunde','Reichweite','Gleichzeitige Ziele','Maximale Hülle','Hülle reparieren']
   for(const [i,b] of [...get('Shop').children].entries()){
    const cost=O.cost(s,i),max=i===5?s.hp===O.capacity(s):s.up[i]>=O.caps[i]
    b.disabled=paused||max||cost>s.credits
-   const desc=[O.damage(s)+' → '+(O.damage(s)+5),(60/(27-3*s.up[1])).toFixed(1)+' → '+(60/(24-3*s.up[1])).toFixed(1)+'/s',O.radius(s)+' → '+(O.radius(s)+13),s.up[3]+1+' → '+(s.up[3]+2),'+20 Maximum','+35 Hülle'][i]
-   const status=max?(i===5?'Intakt':'Maximum'):desc
-   const price=max?'✓':'◈ '+cost
+   const heading=names[i]+(i===5?'':' '+s.up[i]+'/'+O.caps[i])
+   if(b.children[0].textContent!==heading)b.children[0].textContent=heading
+   const next={...s,up:s.up.slice()}
+   if(i===5)next.hp=Math.min(s.hp+35,O.capacity(s))
+   else next.up[i]++
+   const status=values[i](s)+(max?'':' → '+values[i](next))+(i===1?'/s':'')
+   const price=max?(i===5?'Intakt':'Maximum'):'◈ '+cost
    if(b.children[1].textContent!==status)b.children[1].textContent=status
    if(b.children[2].textContent!==price)b.children[2].textContent=price
-   b.title=details[i]
+   if(!b.title)b.title=details[i]
   }
-  const hint=slot.warning()||history.warning()?'Speichern fehlgeschlagen':paused?'Pausiert · Die Systeme ruhen.':dock?(s.level===1?'Automatisches Feuer · Nova trifft alle Objekte.':'Level '+(s.level-1)+' geschafft! Zeit für Verbesserungen.'):(s.spawned-s.units.length)+' / '+O.count(s)+' abgewehrt · '+s.kills+' zerstört'
+  const hint=slot.warning()||history.warning()?'Speichern fehlgeschlagen':paused?'Pausiert · Die Systeme ruhen.':dock?(s.level===1?'Automatisches Feuer · Nova trifft alle Objekte.':'Level '+(s.level-1)+' geschafft! Kraft mit Tempo und Zielen kombinieren.'):(s.spawned-s.units.length)+' / '+O.count(s)+' abgewehrt · '+s.kills+' zerstört'
   if(get('Hint').textContent!==hint)get('Hint').textContent=hint
  }
  function effects(events){

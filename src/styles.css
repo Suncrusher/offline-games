@@ -278,3 +278,4 @@ main.orbitGame{width:96vw;max-width:540px;padding:6px 0}
  @keyframes novaBurst{from{transform:rotate(var(--angle)) translateY(-18px) scale(.3)}to{transform:rotate(calc(var(--angle) + 85deg)) translateY(-180px) scale(1.6);opacity:0}}
  @keyframes lagoonLift{from{transform:rotate(var(--angle)) translateY(-75px) scale(.5)}to{transform:translateY(-180px) rotate(var(--angle)) translateY(-105px) scale(1.4);opacity:0}}
 }
+#orbitShop b{font-size:clamp(13px,3.8vw,16px)}
