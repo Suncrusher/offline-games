@@ -48,12 +48,14 @@ with sync_playwright() as t:
   def steer(dx):
    (p.touchscreen.tap if touch else p.mouse.click)(x+dx*r['width']/360,y)
   p.evaluate('advance(1)')
-  for i in range(9):
-   if i:
-    steer(100 if i%3==2 else -100)
-    p.evaluate('advance(11)')
+  for i in range(40):
+   tick,boss=p.evaluate('[sim.tick,sim.rows.length===1]')
+   if boss:break
+   steer(100 if i%2==0 else -100)
+   p.evaluate('advance(8)')
    steer(0)
-   p.evaluate("advance(Math.ceil((sim.rows[0].at-sim.tick)/9))")
+   p.evaluate('advance(9)')
+  assert boss
   assert p.evaluate('sim.size>8 && sim.power>1')
   if os.getenv('SHOTS'):p.screenshot(path=os.environ['SHOTS']+str(w)+'boss.png')
   for i in range(28):

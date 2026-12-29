@@ -95,6 +95,17 @@ const frostArt=canvas=>{
    if(d>355)continue
    const k=scale(d),y=yAt(d)
    for(const b of row.cells){
+    if(s.stream&&row.lane!==undefined&&row.lane!==1){
+     const sign=row.lane-1
+     for(const side of [62,138]){
+      const back=Math.min(355,d+85)
+      line(180+sign*side*k,y,180+sign*side*scale(back),yAt(back),sign<0?'#61caff':'#f5c25c',3*k)
+     }
+    }
+    if(s.stream&&d>270){
+     oval(180+b.x*k,y,9*k,9*k,b.kind==='magic'?'#2379df':b.kind==='squad'?'#f09d16':'#cf2546')
+     continue
+    }
     const x=180+b.x*k
     c.save();c.translate(x,y)
     if(b.kind==='boss'){
@@ -115,6 +126,7 @@ const frostArt=canvas=>{
         line(-w+4+slot*j,-6*k,-w+2+slot*(j+1),-6*k,j<b.max-b.hp?trim:'#172648',5*k)
        }
       }else{
+       if(s.stream)for(let j=-1;j<=1;j++)ranger(j*16*k,-30*k,k*.83,t+j,true)
        for(let j=-2;j<=2;j++)ranger(j*17*k,(Math.abs(j)%2?-22:0)*k,k,t+j,true)
        c.fillStyle='#461735';c.fillRect(-39*k,-62*k,78*k,6*k)
        c.fillStyle='#ff6048';c.fillRect(-39*k,-62*k,78*k*b.hp/b.max,6*k)
@@ -155,6 +167,14 @@ const frostArt=canvas=>{
    const start=180+b.from
    for(const j of [-1,0,1]){
     const at=v=>[start+(end-start)*v+j*15*(1-v),389+(ey-389)*v]
+    if(s.stream&&!quiet.matches){
+     for(let n=1;n<=2;n++){
+      const v=(u+n/3)%1
+      const [a,h]=at(v),[aa,hh]=at(Math.max(0,v-.11))
+      line(aa,hh,a,h,'#139df4ab',5)
+      line(aa,hh,a,h,'#fffdeb',2)
+     }
+    }
     const [xx,yy]=at(u),[px,py]=at(Math.max(0,u-.22))
     line(px,py,xx,yy,'#0075d99c',8);line(px,py,xx,yy,'#38edff',5)
     line(px,py,xx,yy,'white',2)

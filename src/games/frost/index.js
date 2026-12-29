@@ -48,7 +48,7 @@
  function paint(){
   draw(s,fx)
   const boss=s.rows.length===1
-  const text='Trupp '+s.size+(s.rules===2?' · Kraft '+F.damage(s):'')+' · '+(boss?'Eisriese '+s.rows[0].cells[0].hp:'Reihe '+(s.cleared+1)+' / '+(9+s.level))
+  const text='Trupp '+s.size+(s.rules===2?' · Kraft '+F.damage(s):'')+' · '+(boss?'Eisriese '+s.rows[0].cells[0].hp:s.stream?'Wache '+(s.cleared+1)+' / '+s.groups:'Reihe '+(s.cleared+1)+' / '+(9+s.level))
   if(get('Hud').textContent!==text)get('Hud').textContent=text
   const label={ready:'Loslaufen',running:'Pause',paused:'Weiter'}[s.phase]
   if(get('Go').textContent!==label)get('Go').textContent=label||''

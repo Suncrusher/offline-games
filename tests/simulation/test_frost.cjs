@@ -1,8 +1,16 @@
 const assert=require('node:assert/strict')
 const F=Function(require('fs').readFileSync(__dirname+'/../../src/games/frost/core.js','utf8')+';return FrostCore')()
-for(let l=0;l<6;l++)for(let style of ['center','left','right','mix','both','priority']){
+for(let l=0;l<6;l++)for(let style of ['center','left','right','mix','alternate','priority']){
  const s=F.create(l);s.phase='running'
- assert.equal(s.rows[1].at-s.rows[0].at,264-10*l)
+ assert.equal(s.rows.length,3*(16+2*l)+1)
+ for(let i=1;i<s.rows.length-1;i++){
+  const gap=s.rows[i].at-s.rows[i-1].at
+  assert(gap>=23&&gap<=71)
+  if(i>=3){
+   assert.equal(s.rows[i].lane,s.rows[i-3].lane)
+   assert(s.rows[i].at-s.rows[i-3].at<=174)
+  }
+ }
  let clone,shots=0
  while(s.phase==='running'){
   if(s.tick===150){
@@ -13,10 +21,12 @@ for(let l=0;l<6;l++)for(let style of ['center','left','right','mix','both','prio
    clone.phase=s.phase='running'
   }
   if(s.tick%12===0){
-   const [a,b,c]=s.rows[0].cells
-   const lane=!b?a.x:style==='center'?0:style==='left'?-100:style==='right'?100:
-    style==='mix'?(s.cleared%3!==2?(a.hp?-100:0):(c.hp?100:0)):
-    style==='priority'?(b.hp?0:a.hp?-100:c.hp?100:0):(a.hp?-100:c.hp?100:0)
+   const front=s.rows[0].cells[0]
+   const remaining=s.rows.find(r=>r.lane===1&&r.cells[0].hp)?.at-s.tick
+   const side=s.power<Math.floor(s.tick/240)+1?-100:100
+   const lane=front.kind==='boss'?front.x:style==='center'?0:style==='left'?-100:style==='right'?100:
+    style==='mix'?(s.tick%156<72?(Math.floor(s.tick/156)%2?100:-100):0):
+    style==='priority'?(remaining<230?0:side):(remaining<150?0:side)
    F.aim(s,lane);if(clone)F.aim(clone,lane)
   }
   const events=F.step(s)
@@ -28,6 +38,6 @@ for(let l=0;l<6;l++)for(let style of ['center','left','right','mix','both','prio
  
  }
  assert.deepEqual(s,clone)
- assert.equal(s.phase,['mix','priority','both'].includes(style)?'won':'lost')
+ assert.equal(s.phase,(style==='mix'&&l<4||['priority','alternate'].includes(style))?'won':'lost')
  console.log(l,style,s.phase,s.size,s.power,s.cleared,s.tick)
 }
