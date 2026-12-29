@@ -23,10 +23,10 @@ def check(browser,touch):
         load(indices)
         put(27)
         assert p.locator('.eddy').count()==len(indices)
-        p.wait_for_function("clears.includes('tide-clear')",timeout=1500)
+        p.locator('.eddy').first.wait_for(state='detached',timeout=1800)
+        assert p.evaluate("clears.includes('tide-clear')")
         s=saved()
         assert s['lines']==n and not any(s['a']) and s['hand']==[None,3,3]
-        p.locator('.eddy').first.wait_for(state='detached',timeout=1800)
         put(0)
         assert saved()['lines']==n and saved()['a'][0]
     load(row|col,8)
