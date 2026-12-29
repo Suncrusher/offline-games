@@ -1,30 +1,28 @@
 // Distances are simulation ticks to contact, lateral positions are -100..100.
 const FrostCore=(()=>{
  const names=['Schneehain','Blaugrat','Nebelpass','Eisbrücke','Polarwacht','Königsgipfel']
- const lanes=[-100,0,100]
+ const damage=s=>3+s.power+Math.floor(s.size/4)
  function create(level){
-  const rows=[],stride=136-7*level
-  const routes=['021201020','2212101021','12020102120','210102120201','0120212010201','20121020102101']
-  for(const [i,key] of [...routes[level]].entries()){
-   const best=Number(key),other=(best+1+i%2)%3
-   const cells=lanes.map((x,j)=>{
-    const gain=3+(i+level)%4
-    if(j===best)return {x,kind:i%3===1?'recruit':'gate',value:gain}
-    if(j===other&&i%3!==2)return {x,kind:'gate',value:-(3+level+i%4)}
-    // Clear a shield group to free a larger party, or take a safe gate.
-    return {x,kind:'guard',hp:15+level*5+i*5+(j===other?10:0),value:gain+3}
-   })
-   rows.push({at:210+i*stride,cells})
+  const rows=[],stride=264-10*level
+  for(let i=0;i<9+level;i++){
+   const hits=4+Number(level>=3)
+   const hp=17+level*3+i*(5+level)
+   const cells=[
+    {x:-100,kind:'magic',value:(i+level)%3===1?2:1,hp:hits,max:hits},
+    {x:0,kind:'guard',hp,max:hp},
+    {x:100,kind:'squad',value:4+(i+level)%4,hp:hits,max:hits}
+   ]
+   rows.push({at:340+i*stride,cells})
   }
-  const hp=150+level*90
-  rows.push({at:rows.at(-1).at+330,cells:[{x:0,kind:'boss',hp,max:hp}]})
-  return {level,rows,tick:0,x:0,target:0,size:6,cool:0,phase:'ready',cleared:0}
+  const hp=270+level*74
+  rows.push({at:rows.at(-1).at+460,cells:[{x:0,kind:'boss',hp,max:hp}]})
+  return {rules:2,level,rows,tick:0,x:0,target:0,size:8,power:0,cool:0,bolt:null,phase:'ready',cleared:0}
  }
  function aim(s,x){
   if(s.phase!=='running'||!Number.isFinite(x))return
   s.target=Math.max(-100,Math.min(100,Math.round(x)))
  }
- function step(s){
+ function legacy(s){
   const out=[]
   if(s.phase!=='running')return out
   s.tick++
@@ -56,5 +54,50 @@ const FrostCore=(()=>{
   }
   return out
  }
- return {names,create,aim,step}
+ function step(s){
+  if(s.rules!==2)return legacy(s)
+  const out=[]
+  if(s.phase!=='running')return out
+  s.tick++
+  s.x+=Math.max(-6,Math.min(6,s.target-s.x))
+  const row=s.rows[0],left=row.at-s.tick,boss=s.rows.length===1
+  if(boss)row.cells[0].x=Math.round(80*Math.sin((460-left)*Math.PI/(150-9*s.level)))
+  // Lock on launch. A stored bolt can settle exactly once, even across a pause.
+  const bolt=s.bolt
+  if(bolt&&s.tick>=bolt.due){
+   s.bolt=null
+   const target=s.rows.find(r=>r.at===bolt.row)?.cells[bolt.lane]
+   if(target?.hp){
+    const side=target.kind==='magic'||target.kind==='squad'
+    target.hp=Math.max(0,target.hp-(side?1:bolt.damage))
+    out.push({type:'hit',x:target.x,left:bolt.row-s.tick})
+    if(!target.hp){
+     if(target.kind==='boss'){s.phase='won';return [...out,{type:'win'}]}
+     if(side){
+      if(target.kind==='magic')s.power+=target.value
+      else s.size+=target.value
+      out.push({type:'gain',kind:target.kind,change:target.value})
+     }else out.push({type:'break',x:0,left:bolt.row-s.tick})
+    }
+   }
+  }
+  if(left<=0){
+   const loss=boss?s.size:Math.min(s.size,Math.ceil(row.cells[1].hp/6))
+   if(loss){s.size-=loss;out.push({type:'loss',change:-loss})}
+   if(!s.size){s.phase='lost';return out}
+   s.rows.shift();s.cleared++
+  }
+  if(s.cool>0)s.cool--
+  if(!s.cool){
+   const lane=s.x<-50?0:s.x>50?2:1
+   const front=s.rows[0],giant=front.cells.length===1
+   const dest=giant?(Math.abs(front.cells[0].x-s.x)<=43?front:null):
+    s.rows.find(r=>r.cells.length===3&&r.at-s.tick>=14&&r.at-s.tick<=540&&r.cells[lane].hp>0)
+   s.bolt={due:s.tick+14,from:s.x,row:dest?.at??null,lane:giant?0:lane,damage:damage(s)}
+   s.cool=14
+   out.push({type:'shot'})
+  }
+  return out
+ }
+ return {names,create,aim,step,damage}
 })()

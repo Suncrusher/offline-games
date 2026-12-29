@@ -37,29 +37,33 @@ with sync_playwright() as t:
   p.evaluate('advance(15)');hit('#frostGo')
   p.get_by_text("Weiter",exact=True).wait_for()
   snap=saved()
+  assert snap['run']['power']>=1 and snap['run']['bolt']
   assert snap['run']['x']<-80 and snap['run']['phase']=='paused'
   hit('nav button:last-child');hit('dialog button')
   assert saved()==snap
   p.reload();hit('#frost');hit('#frostResume')
   assert saved()==snap and p.evaluate('sounds===0')
-  p.evaluate("""()=>{const step=FrostCore.step;FrostCore.step=s=>{const out=step(s);window.front=s.rows[0].cells[0].x;return out}}""")
+  p.evaluate("""()=>{const step=FrostCore.step;FrostCore.step=s=>{const out=step(s);window.sim=s;return out}}""")
   hit('#frostGo');p.wait_for_timeout(200)
-  for i,lane in enumerate([0,2,1,2,0,1,0,2,0]):
-   (p.touchscreen.tap if touch else p.mouse.click)(x+(lane-1)*r['width']/3,y)
-   p.evaluate('advance(11)' if i==0 else 'advance(15)')
-  p.evaluate('advance(10)')
+  def steer(dx):
+   (p.touchscreen.tap if touch else p.mouse.click)(x+dx*r['width']/360,y)
+  p.evaluate('advance(1)')
+  for i in range(9):
+   if i:
+    steer(100 if i%3==2 else -100)
+    p.evaluate('advance(11)')
+   steer(0)
+   p.evaluate("advance(Math.ceil((sim.rows[0].at-sim.tick)/9))")
+  assert p.evaluate('sim.size>8 && sim.power>1')
   if os.getenv('SHOTS'):p.screenshot(path=os.environ['SHOTS']+str(w)+'boss.png')
-  for i in range(20):
+  for i in range(28):
    if not saved()['run']:break
+   steer(p.evaluate('sim.rows[0].cells[0].x'))
    p.evaluate('advance(2)')
-   row=saved()['run']
-   if row and len(row['rows'])==1:
-    dx=p.evaluate('front')
-    (p.touchscreen.tap if touch else p.mouse.click)(x+dx*r['width']/360,y)
   assert saved()['done']==1 and not saved()['run'],saved()
   assert p.locator('.snowfall').count() and p.evaluate('sounds>0')
   p.reload();hit('#frost');assert not p.locator('.snowfall').count()
-  hit('.entry');hit('#frostGo');p.get_by_text("Pause",exact=True).wait_for();p.evaluate("advance(60)")
+  hit('.entry');hit('#frostGo');p.get_by_text("Pause",exact=True).wait_for();p.evaluate("advance(400)")
   assert 'besiegt' in p.locator('#frostResult').inner_text() and saved()['done']==1
   assert not errors,errors
   print(w,'OK',flush=True)

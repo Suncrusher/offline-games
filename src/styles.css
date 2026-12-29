@@ -297,11 +297,11 @@ main.orbitGame{width:96vw;max-width:540px;padding:6px 0}
 .reefAtlas svg{width:54px;height:36px;color:#8ff2d9}
 .reefAtlas small{font-size:12px;font-weight:400}
 .reefAtlas button:disabled{opacity:.65}
-main.frostGame{width:96vw;max-width:510px;padding:5px 0}
+main.frostGame{width:98vw;max-width:550px;padding:5px 0}
 .frostGame button{min-height:44px}
-#frostField{position:relative;margin:auto;width:min(100%,max(215px,calc(68vh - 123px)));width:min(100%,max(215px,calc(68dvh - 123px)))}
+#frostField{position:relative;margin:auto;width:min(100%,max(215px,calc(68vh - 108px)));width:min(100%,max(215px,calc(68dvh - 108px)))}
 #frostField canvas{width:100%;display:block;border-radius:20px;touch-action:none;user-select:none}
-#frostHud{font-size:18px;font-weight:bold;color:#ffdf93;padding:6px}
+#frostHud{font-size:clamp(14px,4.3vw,18px);font-weight:bold;color:#ffdf93;padding:6px}
 #frostBar{display:flex;gap:10px;margin:6px auto}
 #frostGo{flex:1}
 #frostAudio{display:flex;align-items:center;gap:6px}

@@ -1,20 +1,19 @@
 # Frostpfad
 
-Führe die Nordlichtwache durch Schneehain, Blaugrat, Nebelpass, Eisbrücke, Polarwacht und Königsgipfel. Jeder Pass endet bei einem Eisriesen.
+Sechs Pässe führen die Nordlichtwache vom Schneehain zum Königsgipfel. Ziehe seitlich auf dem Schneepfad oder steuere mit den Pfeiltasten. Dein Trupp feuert automatisch. Folge zum Schluss dem wandernden Eisriesen und besiege ihn vor dem Zusammenstoß.
 
-Drücke **Loslaufen**. Ziehe den Finger oder die Maus auf dem Weg seitwärts. Antippen setzt ein Ziel. Links und rechts auf der Tastatur wechseln die Spur. Der Trupp läuft und feuert selbst. **Pause** hält die Runde an. Beim Verlassen wird der Lauf lokal gesichert.
+| Bahn | Wirkung |
+| --- | --- |
+| Links · Blau | Vier Treffer, ab dem vierten Pass fünf, geben dauerhaft für diesen Lauf +1 oder +2 Kraft. |
+| Mitte · Rot | Die Zahl zeigt die restliche Stärke der Wache. Pro angefangene sechs Punkte verlierst du bei Kontakt ein Mitglied, auch auf den Seitenbahnen. |
+| Rechts · Gold | Fülle den Trefferbalken wie links und gewinne vier bis sieben Mitglieder. Jedes volle Quartett erhöht die Kraft zusätzlich um eins. |
 
-## Die nächste Reihe lesen
+Der Trupp beginnt mit acht Mitgliedern und fünf Kraft. Die Kraft im Kopfbereich entspricht dem Schaden einer Salve gegen die Wachen und den Riesen. Ein Haken zeigt ein erledigtes Ziel. Du kannst sofort die Bahn wechseln oder ein weiteres Ziel in Reichweite treffen. Wer nur seitlich sammelt, riskiert hohe Verluste in der Mitte.
 
-- Eine grüne Zahl oder blaue Helfer vergrößern die Truppe. Ein rotes Tor zieht die angegebene Zahl ab.
-- Über roten Schildträgern steht die verbleibende Schildstärke. Bleib in ihrer Spur, bis der Schild bricht. Die befreiten Helfer bringen drei Personen mehr als die sichere Route. Bei einem ungebrochenen Schild verlierst du ein Drittel der Reststärke, aufgerundet.
-- Folge dem Eisriesen seitwärts, bevor er den Trupp erreicht. Die Zahl oben zählt alle Mitglieder. Die Formation zeigt aus Platzgründen bis zu 21 Figuren.
+## Ablauf und Speicherung
 
-## Ablauf und Tests
+Der Kern arbeitet mit 60 Schritten pro Sekunde. Alle 14 Schritte startet eine Salve, die nach weiteren 14 Schritten einmalig am anvisierten Ziel ankommt. Pro Pass gibt es 9 bis 14 Reihen. Der Abstand sinkt von 264 auf 214 Schritte. Das letzte Duell dauert höchstens 460 Schritte.
 
-Der Kern arbeitet mit 60 Schritten pro Sekunde. Die Zahl der Reihen steigt von 9 auf 14, der Abstand sinkt von 136 auf 101 Schritte. Der Riese wächst von 150 auf 600 Stärke. Ein Impuls alle 15 Schritte wirkt mit 55 Prozent der Truppgröße, aufgerundet. Der Abstand zur eigenen Spur bestimmt, ob ein Ziel getroffen wird.
+Der lokale Eintrag `frost.state` hält Freischaltungen und den Lauf einschließlich fliegender Salve fest. Fortsetzen öffnet pausiert. Läufe aus 3.2.0 ohne `rules: 2` verwenden bis zum Ende ihre alten Tore, Schilde und Zeitabstände. Neue Läufe verwenden die drei Zielbahnen.
 
-`frost.state` enthält die höchste Freischaltung und einen unterbrechbaren Lauf. `frost_audio.state` verwaltet die Lautstärke. Vier kurze Effekte aus einer eigenen Sound-Aufnahme liegen eingebettet vor. Für einen Neustart einer offenen Partie ist eine Bestätigung erforderlich. Unterbrochene Läufe starten pausiert.
-
-- `node tests/simulation/test_frost.cjs` prüft alle sechs Pässe mit drei Lenkstrategien und Wiederaufnahme.
-- `python3 tests/browser/test_frost.py` prüft den ersten Pass mit beschleunigter Bildzeit, echten Browser-Eingaben, Ton, Unterbrechung, Sieg und Niederlage.
+Die Simulation in `tests/simulation/test_frost.cjs` vergleicht sechs Spielweisen pro Pass. Der Browserlauf in `tests/browser/test_frost.py` prüft die Steuerung und das Fortsetzen.

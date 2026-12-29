@@ -11,8 +11,8 @@
  function menu(){
   stop();if(s)save();s=null;root.classList.remove('frostGame')
   data=slot.read()||data
-  root.innerHTML='<button onclick="home()">‹ Spielbucht</button><h1>Frostpfad</h1><strong>Nordlichtwache</strong><p>Ziehe deine Truppe seitwärts. Sammle blaue Helfer und grüne Tore. Bleib vor einem Schild, bis es bricht. Folge am Ende dem Eisriesen!</p>'+
-  (data.run?'<button class="hot" id="frostResume" onclick="active.start('+data.run.level+',true)">Fortsetzen · '+F.names[data.run.level]+'</button>':'')+
+  root.innerHTML='<button onclick="home()">‹ Spielbucht</button><h1>Frostpfad</h1><strong>Nordlichtwache</strong><p>Ziehe deine Truppe seitwärts. Links verstärkst du deine Magie, rechts holst du Helfer. Fülle die Leiste mit Treffern. Gegner in der Mitte kosten beim Durchbruch Truppen. Folge am Ende dem Eisriesen!</p>'+
+  (data.run?'<button class="hot" id="frostResume" onclick="active.start('+data.run.level+',true)">Fortsetzen · '+F.names[data.run.level]+(data.run.rules===2?'':' · Klassisch')+'</button>':'')+
   F.names.map((name,i)=>'<button class="entry" '+(i>data.done?'disabled':'')+' onclick="active.start('+i+')"><div>'+(i<data.done?'✓':i+1)+'</div><span>'+name+'<br><small>'+(9+i)+' Reihen · Eisriese</small></span>›</button>').join('')+slot.warning()
  }
  function start(i,resume=false,confirmed=false){
@@ -48,11 +48,11 @@
  function paint(){
   draw(s,fx)
   const boss=s.rows.length===1
-  const text='Truppe '+s.size+'　 ·　 '+(boss?'Eisriese '+s.rows[0].cells[0].hp:'Reihe '+(s.cleared+1)+' / '+(9+s.level))
+  const text='Trupp '+s.size+(s.rules===2?' · Kraft '+F.damage(s):'')+' · '+(boss?'Eisriese '+s.rows[0].cells[0].hp:'Reihe '+(s.cleared+1)+' / '+(9+s.level))
   if(get('Hud').textContent!==text)get('Hud').textContent=text
   const label={ready:'Loslaufen',running:'Pause',paused:'Weiter'}[s.phase]
   if(get('Go').textContent!==label)get('Go').textContent=label||''
-  const hint=s.phase==='paused'?'Pausiert':boss?'Folge dem Eisriesen!':'Seitlich ziehen oder ← → drücken · Automatisches Feuer'
+  const hint=s.phase==='paused'?'Pausiert':boss?'Folge dem Eisriesen!':s.rules===2?'Links Kraft · Mitte Gegner · Rechts Trupp':'Seitlich ziehen oder ← → drücken · Automatisches Feuer'
   if(get('Hint').textContent!==hint)get('Hint').textContent=hint
  }
  function frame(now){
@@ -61,8 +61,8 @@
   while(lag>=1000&&s.phase==='running'){
    lag-=1000
    for(const e of F.step(s)){
-    fx.push({...e,at:s.tick})
-    if(e.type!=='win')A.play(e.type==='shot'?'shot':e.type==='gain'?'gain':'hit',e.type==='shot')
+    if(s.rules!==2||e.type!=='shot')fx.push({...e,at:s.tick})
+    if(e.type!=='win'&&e.type!=='hit')A.play(e.type==='shot'?'shot':e.type==='gain'?'gain':'hit',e.type==='shot')
    }
    if(s.tick%60===0)save()
   }
