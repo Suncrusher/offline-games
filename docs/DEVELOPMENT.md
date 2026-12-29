@@ -4,7 +4,7 @@
 
 ## Projektstruktur
 
-- `src/` enthält das Menü, Styles, den Service Worker, gemeinsame Funktionen in `shared/` und zehn Module in `games/`.
+- `src/` enthält das Menü, Styles, den Service Worker, gemeinsame Funktionen in `shared/` und elf Module in `games/`.
 - `tools/` bündelt die Build-Skripte. Die Einstiegspunkte im Projektstamm bleiben stabil.
 - `android/` enthält WebView, Manifest, APK-Build und Signaturprüfung.
 - `tests/` trennt Browser, Integration und deterministische Simulation.
@@ -102,3 +102,7 @@ Die 13 kurzen MP3-Clips in `src/games/reef/clips.json` wurden mit Sound erzeugt,
 Erhöhe Versionsname und Versionscode im Manifest und passe den Dateinamen in android/Sign.java an. Baue lokal mit dem bisherigen privaten Schlüssel außerhalb des Projekts. Verifiziere Paket, Signatur und SHA-256. Der Release-Workflow verwendet eine separat über die GitHub Git-Blobs-API bereitgestellte, bereits signierte APK. Diese Datei liegt außerhalb der main-Historie. Für jede Ausgabe Blob-ID, Prüfsumme, Version, Zielpfad und Release-Notizen gemeinsam aktualisieren. Unreferenzierte Blobs können bereinigt werden. Bewahre die signierte Ausgabe daher bis zur Veröffentlichung auf.
 
 Der Workflow prüft Prüfsumme, Signatur, Paket und eingebettetes HTML, erstellt Tag und Release und vergleicht den heruntergeladenen Installer mit der geprüften Datei. Die privaten Schlüssel bleiben lokal. Für eine spätere Kopie eines veröffentlichten Installers die Release-Assets verwenden.
+
+## Mehrere Browser-Tabs
+
+Block-Puzzle, Sudoku, 2048 und Solitaire lesen beim Öffnen den aktuellen Stand und vergleichen vor dem Schreiben die zuletzt gelesene Fassung. Bei einem Konflikt wird das neuere Brett geladen. Vier gewinnt kehrt zur Modusauswahl zurück. Änderungen werden nicht zusammengeführt. Der Vergleich ist keine Sperre gegen exakt gleichzeitige Schreibzugriffe. Schlüssel, JSON-Formate und der native Speicherweg bleiben erhalten. Nach dem PWA-Build prüft `python3 tests/integration/test_tabs.py` den Ablauf mit zwei Tabs derselben Origin.

@@ -297,3 +297,25 @@ main.orbitGame{width:96vw;max-width:540px;padding:6px 0}
 .reefAtlas svg{width:54px;height:36px;color:#8ff2d9}
 .reefAtlas small{font-size:12px;font-weight:400}
 .reefAtlas button:disabled{opacity:.65}
+main.frostGame{width:96vw;max-width:510px;padding:5px 0}
+.frostGame button{min-height:44px}
+#frostField{position:relative;margin:auto;width:min(100%,max(215px,calc(68vh - 123px)));width:min(100%,max(215px,calc(68dvh - 123px)))}
+#frostField canvas{width:100%;display:block;border-radius:20px;touch-action:none;user-select:none}
+#frostHud{font-size:18px;font-weight:bold;color:#ffdf93;padding:6px}
+#frostBar{display:flex;gap:10px;margin:6px auto}
+#frostGo{flex:1}
+#frostAudio{display:flex;align-items:center;gap:6px}
+#frostHint{margin:4px auto}
+#frostResult{position:absolute;inset:28% 4% auto;background:#082449ef;border-radius:18px;padding:14px}
+#frostResult button{margin:3px}
+.celebration.snowfall{background:radial-gradient(circle,#d9ffff66,transparent 74%)}
+.celebration.snowfall i{color:#fff;text-shadow:0 0 10px #3af}
+@media(prefers-reduced-motion:no-preference){
+ .celebration.snowfall i{animation:iceStar 1.45s var(--lag) both}
+ @keyframes iceStar{from{transform:rotate(var(--angle)) scale(.1)}to{transform:rotate(var(--angle)) translateY(-165px) rotate(160deg);opacity:0}}
+}
+@media(orientation:landscape) and (min-width:620px){
+ main.frostGame{display:grid;grid-template-columns:1fr 300px;gap:12px;align-items:center;max-width:920px}
+ #frostField{grid-area:1/1/5/2;width:min(100%,66vh)}
+ #frostBar{width:100%}
+}

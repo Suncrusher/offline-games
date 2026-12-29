@@ -29,6 +29,7 @@ jobs:
           node tests/simulation/test_four.cjs
           node tests/simulation/test_maze.cjs
           node tests/simulation/test_orbit.cjs
+          node tests/simulation/test_frost.cjs
           python3 tests/integration/test_encoding.py
       - uses: actions/upload-pages-artifact@v4
         if: github.event.repository.private == false

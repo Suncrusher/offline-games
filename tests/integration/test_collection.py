@@ -11,12 +11,12 @@ def collection(ctx,p):
     ctx.set_offline(True)
     for game,selector in [('gezeiten','section button'),('blocks','.mat'),('merge','.mat'),
                           ('sudoku','.mat'),('cards','.piles'),('reef','.entry'),('pearls','.entry'),
-                          ('four','.entry'),('maze','.entry'),('orbit','.entry')]:
+                          ('four','.entry'),('maze','.entry'),('orbit','.entry'),('frost','.entry')]:
         p.reload()
-        assert p.locator('.entry').count()==10
+        assert p.locator('.entry').count()==11
         p.locator('#'+game).tap()
         p.locator(selector).first.wait_for()
-        if game in ('reef','gezeiten','pearls','four','maze','orbit'):
+        if game in ('reef','gezeiten','pearls','four','maze','orbit','frost'):
             p.locator(selector).first.tap()
         if game=='gezeiten':p.locator('article').wait_for()
         if game=='cards':assert p.locator('main.solitaire .piles + .note').count()==1
@@ -25,6 +25,9 @@ def collection(ctx,p):
             assert p.locator('.axis').count()==17
         if game=='reef':p.locator('.pad').first.tap();assert p.locator('.shop .seaTower').count()==6
         if game=='pearls':p.locator('#pearlPause').tap()
+        if game=='frost':
+            p.locator('#frostGo').tap();p.wait_for_timeout(220);p.locator('#frostGo').tap()
+            assert p.evaluate('JSON.parse(localStorage["frost.state"]).run.tick>0')
         if game=='four':
             p.locator('.fourBoard button').first.tap()
             assert p.locator('.d1').count()==1

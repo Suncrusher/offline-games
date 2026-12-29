@@ -76,3 +76,7 @@ Erfolge werden erst nach der regulären Speicherung angezeigt. Ein erneuter Aufr
 - [Vier gewinnt](FOUR.md) für eine oder zwei Personen am selben Gerät
 - [Riffkurier](MAZE.md) mit vier Labyrinthen
 - [Aurora](ORBIT.md) mit Orbitalstation und Bestlauf-Wiedereinstieg
+
+## Frostpfad
+
+[Spielregeln, Steuerung, lokale Speicherung und Tests](FROST.md)

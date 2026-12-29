@@ -4,12 +4,13 @@
 
 **[Jetzt spielen](https://suncrusher.github.io/offline-games/) · [Android herunterladen](https://github.com/Suncrusher/offline-games/releases/latest)**
 
-Zehn Spiele für kurze Pausen und lange Runden. Die Web-App läuft nach dem ersten vollständigen Laden offline, die Android-App direkt nach der Installation. Deine Spielstände bleiben auf deinem Gerät. Kein Konto, keine Werbung, keine Telemetrie.
+Elf Spiele für kurze Pausen und lange Runden. Die Web-App läuft nach dem ersten vollständigen Laden offline, die Android-App direkt nach der Installation. Deine Spielstände bleiben auf deinem Gerät. Kein Konto, keine Werbung, keine Telemetrie.
 
 ## Was möchtest du spielen?
 
 | Spiel | Deine Aufgabe |
 | --- | --- |
+| **[Frostpfad](docs/FROST.md)** | Ziehe deine Nordlichtwache durch sechs verschneite Pässe. Hol Verstärkung, brich magische Schilde und folge dem Eisriesen. |
 | **Vier gewinnt** | Verbinde vier Steine gegen den Computer oder eine zweite Person am selben Gerät. Zwei Computerstärken stehen zur Wahl. |
 | **Riffkurier** | Führe deinen Rochen durch vier Labyrinthe. Sammle Perlen und vertreibe die Jäger mit einer Sonnenperle. |
 | **Aurora** | Verteidige die Orbitalstation. Kaufe mit verdienten Credits Verbesserungen und löse eine Nova aus. Nach einer Niederlage kannst du in der Mitte deines Bestlaufs wieder einsteigen. |
