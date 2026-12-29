@@ -2,7 +2,7 @@ name: Spielbucht Release
 on:
   push:
     branches: [main]
-    paths: ['docs/releases/3.2.1.md']
+    paths: ['docs/releases/3.2.2.md']
   workflow_dispatch:
 
 permissions: {}
@@ -16,15 +16,15 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Check locally signed installer and publish v3.2.1
+      - name: Check locally signed installer and publish v3.2.2
         env:
           GH_TOKEN: ${{ github.token }}
-          BLOB: ccb151a976a490f44e7da7c5bb58e100347d83a54a6ffbf354dbac4fb815990e
-          SHA256: 23f7d2d59c00a7a7159738f1f59c727e29b8959709d8b6d6b67e766312c9ff54
+          BLOB: 536f440ba0068f9e91179223c64d9c0d867996bde028ffca902ae5ff4c80634d
+          SHA256: a46ef9340c15eb36f923748b40a377263d11fddddb2488f5d17f59da0536213c
         shell: bash
         run: |
           set -euo pipefail
-          apk=Spielbucht-3.2.1.apk
+          apk=Spielbucht-3.2.2.apk
           gh api "repos/$GITHUB_REPOSITORY/git/blobs/$BLOB" --jq .content | base64 --decode > "$apk"
           echo "$SHA256  $apk" > SHA256SUMS
           sha256sum --check SHA256SUMS
@@ -33,7 +33,7 @@ jobs:
           cat "$RUNNER_TEMP/certs"
           keytool -printcert -jarfile "$apk" | tr -d ':' | tr 'A-F' 'a-f' | grep -F '7493557d6cddde51fd973fb4b947fe6fd7d4783e9fe63e1a041b835ce91717e1'
           "$(dirname "$sdk")/aapt" dump badging "$apk" > "$RUNNER_TEMP/package"
-          grep -F "package: name='de.spielbucht.puzzle' versionCode='19' versionName='3.2.1'" "$RUNNER_TEMP/package"
+          grep -F "package: name='de.spielbucht.puzzle' versionCode='20' versionName='3.2.2'" "$RUNNER_TEMP/package"
           python3 assemble.py
           unzip -p "$apk" assets/index.html | cmp - assets/index.html
           node tests/simulation/test_reef.cjs
@@ -42,6 +42,6 @@ jobs:
           node tests/simulation/test_maze.cjs
           node tests/simulation/test_orbit.cjs
           node tests/simulation/test_frost.cjs
-          gh release create v3.2.1 "$apk" SHA256SUMS --target "$GITHUB_SHA" --title 'Spielbucht 3.2.1 – Frostpfad mit Magie und Verstärkung' --notes-file docs/releases/3.2.1.md
-          gh release download v3.2.1 --pattern "$apk" --dir "$RUNNER_TEMP"
+          gh release create v3.2.2 "$apk" SHA256SUMS --target "$GITHUB_SHA" --title 'Spielbucht 3.2.2 – Frostpfad im Fluss' --notes-file docs/releases/3.2.2.md
+          gh release download v3.2.2 --pattern "$apk" --dir "$RUNNER_TEMP"
           cmp "$apk" "$RUNNER_TEMP/$apk"
