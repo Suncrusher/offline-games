@@ -3,13 +3,19 @@
  let s=slot.read(),timer,open=false
  const name=n=>n===1?'Koralle':s.mode?'Computer':'Sonne'
  const cpu=()=>s.mode&&s.turn===2&&!s.end
+ function stale(){
+  if(!slot.changed())return false
+  s=slot.read();menu();return true
+ }
  function menu(){
+  if(slot.changed())s=slot.read()
   open=false;clearTimeout(timer)
   root.innerHTML='<button onclick="home()">‹ Spielbucht</button><h1>Vier gewinnt</h1><p>Vier Steine nebeneinander, übereinander oder diagonal verbinden.</p>'+
    (s&&!s.end?'<button id="fourResume" class="hot" onclick="active.resume()">Fortsetzen · '+labels[s.mode]+'</button>':'')+
    labels.map((label,i)=>'<button class="entry" onclick="active.start('+i+')"><div>'+(i?'◈':'● ○')+'</div><span>'+label+'</span>›</button>').join('')+slot.warning()
  }
  function start(mode,confirmed=false){
+  if(stale())return
   clearTimeout(timer)
   if(!confirmed&&s&&!s.end&&s.a.some(Boolean))return replaceRound('Die aktuelle Partie',()=>start(mode,true),schedule)
   s=R.create(mode);open=true;slot.write(s);draw()
@@ -21,6 +27,7 @@
   },480)
  }
  function move(x){
+  if(stale())return
   const i=R.drop(s,x)
   if(i<0)return
   slot.write(s);draw(i)
@@ -40,5 +47,5 @@
  }
  document.addEventListener('visibilitychange',()=>{if(open)schedule()})
  games.push({id:'four',title:'Vier gewinnt',type:'Brettspiel',art:()=>'● ◆',progress:()=>s&&!s.end?'Fortsetzen':'1–2 Spieler',
-  menu,start,resume(){open=true;draw()},drop(x){if(open&&!cpu())move(x)}})
+  menu,start,resume(){if(stale())return;open=true;draw()},drop(x){if(open&&!cpu())move(x)}})
 })()

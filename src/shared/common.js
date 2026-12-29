@@ -6,18 +6,33 @@ function shuffle(a){
 }
 function moduleGame(id,title,type,art,init,logic){
  const key=id+'.state'
- let s,error=false
- try{s=JSON.parse(native?prompt('get',key):localStorage.getItem(key))}catch(e){error=true}
+ let s,error=false,seen
+ function changed(){
+  if(native)return false
+  try{return localStorage.getItem(key)!==seen}catch{error=true;return false}
+ }
+ function refresh(){
+  if(!changed())return false
+  try{
+   const raw=localStorage.getItem(key)
+   s=JSON.parse(raw);seen=raw
+   return true
+  }catch{error=true;return false}
+ }
+ try{s=JSON.parse(native?prompt('get',key):(seen=localStorage.getItem(key)))}catch(e){error=true}
  function save(){
   let data=JSON.stringify(s)
-  try{if(native){if(prompt(data,key)!=='true')throw Error()}else localStorage.setItem(key,data);error=false}catch(e){error=true}
+  try{if(native){if(prompt(data,key)!=='true')throw Error()}else if(data!==seen){localStorage.setItem(key,data);seen=data}error=false}catch(e){error=true}
  }
  function paint(content,msg,help){
-  save()
+  // A delayed handler (including a reset confirmation) may hold an old board.
+  if(changed()){
+   queueMicrotask(()=>{if(active===g&&refresh())g.menu()})
+  }else save()
   root.innerHTML='<nav><button onclick="home()">‹ Menü</button><b>'+title+'</b><button onclick="active.reset()">Neu</button></nav><div class="note">'+msg+'</div>'+content+'<p>'+help+'</p>'+(error?'<p>Speichern fehlgeschlagen</p>':'')
  }
  const g={id,title,type,art:()=>art,progress:()=>!s?'Start':s.end||'Fortsetzen',
- menu(){if(!s)s=init();Object.assign(g,logic(s,paint));g.draw()},
- reset(){if(s.end||confirm('Aktuelle Partie ersetzen?')){s=init();g.menu()}}}
+ menu(){refresh();if(!s)s=init();Object.assign(g,logic(s,paint));g.draw()},
+ reset(){if(refresh())return g.menu();if(s.end||confirm('Aktuelle Partie ersetzen?')){if(!refresh())s=init();g.menu()}}}
  games.push(g)
 }

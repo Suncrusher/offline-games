@@ -1,16 +1,24 @@
 // Small JSON saves shared by the three arcade modules.
 function localSlot(id){
  const key=id+'.state'
- let value=null,failed=false
- try{value=JSON.parse(native?prompt('get',key):localStorage.getItem(key))}catch{failed=true}
+ let value=null,failed=false,seen
+ try{value=JSON.parse(native?prompt('get',key):(seen=localStorage.getItem(key)))}catch{failed=true}
  return {
   read:()=>value,
+  changed(){
+   if(native)return false
+   try{
+    const raw=localStorage.getItem(key)
+    if(raw===seen)return false
+    value=JSON.parse(raw);seen=raw;return true
+   }catch{failed=true;return false}
+  },
   write(data){
    value=data
    try{
     const raw=JSON.stringify(data)
     if(native){if(prompt(raw,key)!=='true')throw Error()}
-    else localStorage.setItem(key,raw)
+    else{localStorage.setItem(key,raw);seen=raw}
     failed=false
    }catch{failed=true}
   },
