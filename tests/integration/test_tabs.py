@@ -47,3 +47,29 @@ with ThreadingHTTPServer(('127.0.0.1',0),handler) as server,sync_playwright() as
   else:z.locator('nav button').last.click()
   assert saved()==third
   print(game,'entry, stale move, stale reset OK',flush=True)
+ def frost():
+  return a.evaluate("localStorage['frost.state']")
+ def advance():
+  return a.evaluate("""()=>{const d=JSON.parse(localStorage['frost.state'])
+   d.done=Math.min(6,d.done+1)
+   d.run.phase='running'
+   for(let i=0;i<72;i++)FrostCore.step(d.run)
+   d.run.phase='paused'
+   return localStorage['frost.state']=JSON.stringify(d)}""")
+ a.reload();a.locator('#frost').click();a.locator('.entry').first.click()
+ z.reload();z.locator('#frost').click()
+ newer=advance()
+ z.locator('#frostResume').click()
+ assert frost()==newer,'stale resume'
+ for action in ['replace','menu','pause','pagehide','autosave']:
+  z.reload();z.locator('#frost').click();z.locator('#frostResume').click()
+  if action=='replace':z.locator('nav button').last.click()
+  if action in ['pause','pagehide','autosave']:z.locator('#frostGo').click()
+  newer=advance()
+  if action=='replace':z.locator('dialog button').last.click()
+  if action=='menu':z.locator('nav button').first.click()
+  if action=='pause':z.locator('#frostGo').click()
+  if action=='pagehide':z.evaluate("dispatchEvent(new Event('pagehide'))")
+  z.locator('#frostResume').wait_for()
+  assert frost()==newer,action
+ print('frost resume, replace, menu, pause, pagehide, autosave OK')

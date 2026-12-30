@@ -3,26 +3,37 @@
  let data=slot.read()||{done:0,run:null},s,raf,last,lag,draw,fx
  const get=n=>root.querySelector('#frost'+n)
  function stop(){cancelAnimationFrame(raf);A.silence()}
+ // Treat unlocks and the current run as one snapshot. Never merge stale fields.
+ function conflict(){
+  if(!slot.changed())return false
+  stop();s=null;menu()
+  return true
+ }
  function save(){
+  if(conflict())return false
   if(s.phase==='won')data.done=Math.max(data.done,s.level+1)
   data.run=['won','lost'].includes(s.phase)?null:{...s,phase:s.phase==='running'?'paused':s.phase}
-  slot.write(data)
+  slot.write(data);return true
  }
  function menu(){
-  stop();if(s)save();s=null;root.classList.remove('frostGame')
-  data=slot.read()||data
+  stop();if(s&&!save())return;s=null;slot.changed();root.classList.remove('frostGame')
+  data=slot.read()||{done:0,run:null}
   root.innerHTML='<button onclick="home()">‹ Spielbucht</button><h1>Frostpfad</h1><strong>Nordlichtwache</strong><p>Ziehe deine Truppe seitwärts. Links verstärkst du deine Magie, rechts holst du Helfer. Fülle die Leiste mit Treffern. Gegner in der Mitte kosten beim Durchbruch Truppen. Folge am Ende dem Eisriesen!</p>'+
   (data.run?'<button class="hot" id="frostResume" onclick="active.start('+data.run.level+',true)">Fortsetzen · '+F.names[data.run.level]+(data.run.rules===2?'':' · Klassisch')+'</button>':'')+
-  F.names.map((name,i)=>'<button class="entry" '+(i>data.done?'disabled':'')+' onclick="active.start('+i+')"><div>'+(i<data.done?'✓':i+1)+'</div><span>'+name+'<br><small>'+(9+i)+' Reihen · Eisriese</small></span>›</button>').join('')+slot.warning()
+  F.names.map((name,i)=>'<button class="entry" '+(i>data.done?'disabled':'')+' onclick="active.start('+i+')"><div>'+(i<data.done?'✓':i+1)+'</div><span>'+name+'<br><small>'+(16+2*i)+' Wachen · Eisriese</small></span>›</button>').join('')+slot.warning()
  }
  function start(i,resume=false,confirmed=false){
+  if(conflict()){
+   if(resume&&data.run)return start(data.run.level,true)
+   return
+  }
   if(i>data.done||!F.names[i])return
   if(!resume&&!confirmed&&data.run){
    const moving=s?.phase==='running'
-   if(moving)pause()
+   if(moving){pause();if(!s)return}
    return replaceRound(F.names[data.run.level],()=>start(i,false,true),()=>{if(moving&&!document.hidden)go()})
   }
-  stop();s=resume?data.run:F.create(i);fx=[];save()
+  stop();s=resume?data.run:F.create(i);fx=[];if(!resume&&!save())return
   root.classList.add('frostGame')
   root.innerHTML='<nav><button onclick="active.menu()">‹ Pfade</button><b>'+F.names[i]+'</b><button onclick="active.start('+i+')">Neu</button></nav><div id="frostHud"></div><div id="frostField"><canvas width="720" height="1050" aria-label="Truppe seitlich ziehen"></canvas><div id="frostResult" hidden></div></div><div id="frostBar"><button id="frostAudio" onclick="active.audio()"></button><button id="frostGo" class="hot" onclick="active.go()"></button></div><p id="frostHint"></p>'+slot.warning()
   const el=root.querySelector('canvas')
@@ -64,11 +75,11 @@
     if(s.rules!==2||e.type!=='shot')fx.push({...e,at:s.tick})
     if(e.type!=='win'&&e.type!=='hit')A.play(e.type==='shot'?'shot':e.type==='gain'?'gain':'hit',e.type==='shot')
    }
-   if(s.tick%60===0)save()
+   if(s.tick%60===0&&!save())return
   }
   fx=fx.filter(e=>s.tick-e.at<24);paint()
   if(s.phase==='running'){raf=requestAnimationFrame(frame);return}
-  stop();save()
+  stop();if(!save())return
   const win=s.phase==='won',panel=get('Result')
   panel.hidden=false;get('Go').hidden=true;get('Hint').hidden=true
   panel.innerHTML='<h2>'+(win?'Pass befreit!':'Truppe besiegt')+'</h2>'+
@@ -79,9 +90,10 @@
  }
  function pause(){
   if(s?.phase!=='running')return
-  stop();s.phase='paused';save();paint()
+  stop();s.phase='paused';if(save())paint()
  }
  function go(){
+  if(!s||conflict())return
   if(s.phase==='running')return pause()
   if(!['ready','paused'].includes(s.phase))return
   A.unlock();s.phase='running';paint();last=performance.now();lag=0;raf=requestAnimationFrame(frame)
