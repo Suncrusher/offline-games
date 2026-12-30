@@ -25,3 +25,11 @@ Elf Spiele für kurze Pausen und lange Runden. Die Web-App läuft nach dem erste
 ## Mehr über Spielbucht
 
 [Installation und Updates](docs/INSTALL.md) · [Entwicklung und Tests](docs/DEVELOPMENT.md) · [Spielregeln](docs/SPECS.md) · [LAN-Koop-Entwurf für später](docs/LAN.md) · [Releases](https://github.com/Suncrusher/offline-games/releases)
+
+## Lizenz · Source Available
+
+Spielbucht soll kostenlos privat genutzt und nichtkommerziell weiterentwickelt werden. Mit dem Projekt soll kein Geld verdient werden, auch nicht durch Verkauf, bezahlte Zugänge, Werbung oder In-App-Käufe.
+
+Soweit Rechte an eigenen Projektbeiträgen bestehen und eingeräumt werden können, gilt die [PolyForm Noncommercial License 1.0.0](LICENSE). Sie erlaubt nichtkommerzielle Nutzung, Änderung und Weitergabe unter ihren Bedingungen. Sie erteilt keine allgemeine Erlaubnis zur kommerziellen Nutzung. Für bestimmte Organisationen gelten die ausdrücklich genannten Erlaubnisse. Gib bei der Weitergabe die Lizenz oder ihre URL und etwaige vorgeschriebene Hinweise mit. Spielbucht ist damit kein Open Source nach OSI-Definition.
+
+Spielbucht wurde mit KI-Unterstützung entwickelt. Vollständig KI-generierte Teile können mangels eigener menschlicher geistiger Schöpfung ungeschützt sein (§ 2 Abs. 2 und § 69a Abs. 3 UrhG). Die Lizenz schafft daran keine ausschließlichen Rechte. Zwingendes Recht und Rechte Dritter bleiben unberührt. Fremde Marken, Bilder und separat bezogene Werkzeuge sind nicht mitlizenziert.

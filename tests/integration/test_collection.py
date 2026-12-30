@@ -9,6 +9,9 @@ from playwright.sync_api import sync_playwright
 def collection(ctx,p):
     p.locator('html[data-offline=ready]').wait_for()
     ctx.set_offline(True)
+    from test_info import info
+    p.reload()
+    info(p)
     for game,selector in [('gezeiten','section button'),('blocks','.mat'),('merge','.mat'),
                           ('sudoku','.mat'),('cards','.piles'),('reef','.entry'),('pearls','.entry'),
                           ('four','.entry'),('maze','.entry'),('orbit','.entry'),('frost','.entry')]:

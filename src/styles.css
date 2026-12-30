@@ -319,3 +319,15 @@ main.frostGame{width:98vw;max-width:550px;padding:5px 0}
  #frostField{grid-area:1/1/5/2;width:min(100%,66vh)}
  #frostBar{width:100%}
 }
+
+.mast{padding:0 4px}
+.mast button,#about button{min-height:46px}
+body:has(#about[open]){overflow:hidden}
+#about{color:#efffff;background:#0c3343;text-align:left;width:min(94vw,540px);max-height:90vh;max-height:90dvh;padding:0 18px 18px;border:1px solid #528799;border-radius:20px;overscroll-behavior:contain}
+#about::backdrop{background:#031521d9}
+#about header{position:sticky;top:0;padding:10px 0;background:#0c3343;border-bottom:1px solid #40616e}
+#about h2,#about h3{margin:16px 0 8px}
+#about small,#about summary{color:#9ff4d7}
+#about p,#about pre{font:16px/1.45 system-ui;color:#d3e7ed;overflow-wrap:anywhere;white-space:pre-wrap}
+.aboutLinks{display:flex;gap:10px;flex-wrap:wrap}
+.aboutLinks a,#about summary{padding:13px 10px;background:#174c5b;border-radius:12px;color:#acffe6;cursor:pointer;min-height:48px}

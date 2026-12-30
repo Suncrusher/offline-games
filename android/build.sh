@@ -21,4 +21,4 @@ umask 077
 test -f password || openssl rand -hex 24 >password
 export PASS=$(cat password)
 test -f key.p12 || keytool -genkeypair -keystore key.p12 -storetype PKCS12 -storepass:env PASS -alias game -keyalg RSA -validity 10000 -dname CN=Spielbucht
-java -cp '.:apksig-8.2.2.jar' Sign
+java -cp '.:apksig-8.2.2.jar' Sign "$(python3 "$src/tools/version.py")"

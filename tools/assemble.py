@@ -1,4 +1,6 @@
 from pathlib import Path
+import html
+import runpy
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = [
@@ -29,6 +31,9 @@ MODULES = [
 files = [ROOT / name for name in MODULES]
 shell = (ROOT / 'src/shell.html').read_text(encoding='utf-8')
 shell = shell.replace('/*STYLES*/', (ROOT / 'src/styles.css').read_text(encoding='utf-8'))
+build = runpy.run_path(str(ROOT / 'tools/version.py'))
+shell = shell.replace('@@VERSION@@', build['name']).replace('@@CODE@@', str(build['code']))
+shell = shell.replace('@@LICENSE@@', html.escape((ROOT / 'LICENSE').read_text(encoding='utf-8')))
 modules = '\n'.join(f.read_text(encoding='utf-8') for f in files)
 clips = (ROOT / 'src/games/reef/clips.json').read_text(encoding='utf-8')
 modules = modules.replace('/*REEF_CLIPS*/', clips)

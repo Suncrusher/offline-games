@@ -7,7 +7,7 @@ import tempfile
 source = Path(__file__).resolve().parents[2]
 with tempfile.TemporaryDirectory() as directory:
     root = Path(directory) / 'Spiele für Gäste'
-    paths = ['assemble.py','pwa.py']
+    paths = ['assemble.py','pwa.py','LICENSE','android/AndroidManifest.xml']
     paths.extend(f.relative_to(source) for folder in ('src','tools') for f in (source/folder).rglob('*') if f.is_file() and f.suffix != '.pyc')
     for path in paths:
         (root / path).parent.mkdir(parents=True,exist_ok=True)
