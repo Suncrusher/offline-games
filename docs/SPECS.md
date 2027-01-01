@@ -37,18 +37,18 @@ Alle Karten sind mit regulärem Budget in deterministischen Testpartien lösbar.
 
 Der Werfer zeigt die aktuelle Perle in der Mitte und die nächste darunter. Ziehen oder mit der Maus zielen, dann loslassen. Ein kurzer Tipp schießt direkt. Farben und Zeichen kennzeichnen die Gruppen. Der rote Strudel am Ende der Bahn ist das Ziel der Kette. Eine geräumte Bahn öffnet die nächste.
 
-| Bahn | Farben | Startkette | Gesamt | Einheiten/s ab 3.1.1 | vorher |
+| Bahn | Farben | Startkette | Gesamt | Einheiten/s ab 3.3.0 | 3.1.1–3.2.3 |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Muschelbogen | 3 | 11 | 26 | 8 | 8 |
-| Seerose | 3 | 14 | 38 | 16 | 10 |
-| Doppelbucht | 4 | 15 | 46 | 21 | 11 |
-| Windrad | 4 | 18 | 56 | 23 | 13 |
-| Seestern | 5 | 21 | 66 | 24 | 14 |
-| Strudel | 5 | 17 | 76 | 25 | 16 |
+| Seerose | 4 | 14 | 48 | 20 | 16 |
+| Doppelbucht | 4 | 18 | 60 | 26 | 21 |
+| Windrad | 4 | 21 | 74 | 28 | 23 |
+| Seestern | 5 | 18 | 76 | 30 | 24 |
+| Strudel | 5 | 14 | 92 | 33 | 25 |
 
-Die Prozentanzeige misst die Position der vordersten Perle auf der Bahn und warnt ab 80 %. Eine Perlenbreite sind 25 Einheiten. Im Strudel rückt die Kette außerhalb der Lückenschließung um eine Perle pro Sekunde vor. Seine kurze Spirale lässt weniger Reserve als der Seestern. Kurven, Trefferabstand, Schussgeschwindigkeit und Farbwahl des Werfers bleiben unverändert. Zusätzlich zum normalen Farbzug wird die vorherige Farbe bei geeigneten Einzelperlen mit einer Chance von 1/3, 1/5, 1/8, 1/10, 1/14 oder 1/16 wiederholt. Vorgefertigte Dreier sind ausgeschlossen.
+Die Prozentanzeige misst die Position der vordersten Perle auf der Bahn und warnt ab 80 %. Eine Perlenbreite sind 25 Einheiten. Im Strudel rückt die Kette außerhalb der Lückenschließung um 1,32 Perlenbreiten je Sekunde vor. Seine kurze Spirale lässt weniger Reserve als der Seestern. Kurven, Trefferabstand, Schussgeschwindigkeit und Farbwahl des Werfers bleiben unverändert. Zusätzlich zum normalen Farbzug wird die vorherige Farbe bei geeigneten Einzelperlen mit einer Chance von 1/3, 1/7, 1/10, 1/14, 1/8 oder 1/8 wiederholt. Vorgefertigte Dreier sind ausgeschlossen. Die letzten Bahnen verlangen gezielte Paare/Kaskaden statt blindem Schießen.
 
-Neue Partien tragen `tide: true`. Fehlt das Merkmal, gilt das alte Tempo bis zum Neustart. Die gespeicherte Kette, der Nachschub und der Generatorzustand werden direkt übernommen.
+Neue Partien tragen `surge: true`. Fehlt das Merkmal, gilt bis zum Neustart das gespeicherte Regelwerk (`tide: true` für die vorherige Version, sonst die ursprüngliche Geschwindigkeit). Die gespeicherte Kette, der Nachschub und der Generatorzustand werden direkt übernommen.
 
 Der Simulationstest vergleicht zehn Wartezeiten von 30 bis 75 Takten nach Schuss und Lückenschluss. Er zielt entweder auf die erste passende Farbe oder bevorzugt Paare mit gleichfarbigen Nachbarn auf beiden Seiten. Beide Verfahren verwenden nur sichtbare Farben und reguläre Schüsse. Die Ergebnisse gelten für die festen Kursfolgen und sind keine Gewinnquoten menschlicher Spieler.
 

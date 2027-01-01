@@ -1,11 +1,16 @@
 // Perlenstrom. One tick = 1/60 s. The chain runs from source to drain.
 const PearlCore=(()=>{
  const D=25,CX=180,CY=244
- // Name, colors, supply, speed, opening size, extra pair odds (1/n), old speed.
+ // Name, colors, supply, speed, opening size, extra pair odds (1/n), legacy and tide speeds.
+ // Existing chains keep their original supply, colors and speed when restored.
  const levels=[
-  ['Muschelbogen',3,26,8,11,3,8],['Seerose',3,38,16,14,5,10],['Doppelbucht',4,46,21,15,8,11],
-  ['Windrad',4,56,23,18,10,13],['Seestern',5,66,24,21,14,14],['Strudel',5,76,25,17,16,16]
- ].map(([name,colors,total,speed,opening,pairRoll,legacySpeed],id)=>{
+  ["Muschelbogen",3,26,8,11,3,8,8],
+  ["Seerose",4,48,20,14,7,10,16],
+  ["Doppelbucht",4,60,26,18,10,11,21],
+  ["Windrad",4,74,28,21,14,13,23],
+  ["Seestern",5,76,30,18,8,14,24],
+  ["Strudel",5,92,33,14,8,16,25]
+ ].map(([name,colors,total,speed,opening,pairRoll,legacySpeed,tideSpeed],id)=>{
   const path=[],sign=id%2?-1:1
   let length=0
   for(let j=0;j<=720;j++){
@@ -16,7 +21,7 @@ const PearlCore=(()=>{
    if(j)length+=Math.hypot(x-path[j-1].x,y-path[j-1].y)
    path.push({x,y,d:length})
   }
-  return {name,colors,total,speed,opening,pairRoll,legacySpeed,path,length}
+  return {name,colors,total,speed,opening,pairRoll,legacySpeed,tideSpeed,path,length}
  })
  function point(s,d){
   const path=levels[s.level].path
@@ -40,7 +45,7 @@ const PearlCore=(()=>{
   if(!colors.includes(s.next))s.next=colors[random(s,colors.length)]
  }
  function create(level){
-  const m=levels[level],s={version:1,tide:true,level,seed:109+level*57,phase:'running',tick:0,chain:[],supply:[],shot:null,gap:null,serial:0}
+  const m=levels[level],s={version:1,tide:true,surge:true,level,seed:109+level*57,phase:'running',tick:0,chain:[],supply:[],shot:null,gap:null,serial:0}
   for(let i=0;i<m.total;i++){
    const a=s.supply
    let c=random(s,m.colors)
@@ -91,7 +96,7 @@ const PearlCore=(()=>{
     if(i&&a[i].color===a[i-1].color)clear(s,i,out)
    }
   }else{
-   const speed=s.tide?m.speed:m.legacySpeed
+   const speed=s.surge===true?m.speed:s.tide?m.tideSpeed:m.legacySpeed
    for(const b of a)b.d+=speed/60
    if(s.supply.length&&(!a.length||a[0].d>=D)){
     a.unshift({id:++s.serial,color:s.supply.pop(),d:a.length?a[0].d-D:0})

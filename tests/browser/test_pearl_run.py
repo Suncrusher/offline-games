@@ -18,7 +18,7 @@ with sync_playwright() as t:
           PearlCore.step=s=>{state=s;return step(s)}
           window.requestAnimationFrame=f=>f.name==='frame'?(frame=f,1):raf.call(window,f)
           window.aim=pairs=>{
-            let wait=state?55:60
+            let wait=state?40:60
             if(!state)time=performance.now()+150
             while(wait>0){
               frame(time);time+=1000/60

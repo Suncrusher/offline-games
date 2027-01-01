@@ -13,8 +13,8 @@ Elf Spiele für kurze Pausen und lange Runden. Die Web-App läuft nach dem erste
 | **[Frostpfad](docs/FROST.md)** | Ziehe deine Nordlichtwache durch sechs verschneite Pässe. Triff links Kraftfelder, wehre mittig Wachen ab und hol rechts Verstärkung für den Eisriesen. |
 | **Vier gewinnt** | Verbinde vier Steine gegen den Computer oder eine zweite Person am selben Gerät. Zwei Computerstärken stehen zur Wahl. |
 | **Riffkurier** | Führe deinen Rochen durch vier Labyrinthe. Sammle Perlen und vertreibe die Jäger mit einer Sonnenperle. |
-| **Aurora** | Verteidige die Orbitalstation. Kaufe mit verdienten Credits Verbesserungen und löse eine Nova aus. Nach einer Niederlage kannst du in der Mitte deines Bestlaufs wieder einsteigen. |
-| **Perlenstrom** | Ziele aus der Mitte auf die rollende Kette. Bilde Dreiergruppen und nutze die Lücken für Kaskaden, bevor die Perlen im Strudel verschwinden. Sechs Bahnen vom ruhigen Muschelbogen bis zum schnellen Strudel. |
+| **[Aurora](docs/ORBIT.md)** | Verteidige die Orbitalstation. Kombiniere Angriff, Schutz, Satelliten, Repulsor und Wirtschaft. Alle zehn Level erscheint ein Endboss. Nach einer Niederlage kannst du in der Mitte deines Bestlaufs wieder einsteigen. |
+| **Perlenstrom** | Ziele aus der Mitte auf die rollende Kette. Bilde Dreiergruppen und nutze die Lücken für Kaskaden, bevor die Perlen im Strudel verschwinden. Sechs Bahnen vom ruhigen Muschelbogen bis zum schnellen Strudel mit 92 Perlen. |
 | **Riffwacht** | Schütze den Leuchtturm auf 16 Karten. Kombiniere sechs Türme und überstehe je nach Karte 10 bis 32 Wellen mit Zwischenbossen und Doppelfinale. |
 | **Gezeiten** | Tausche benachbarte Steine und löse Kaskaden aus. Schaffst du alle zwölf Level mit den verfügbaren Zügen? |
 | **Block-Puzzle** | Platziere Formen im 8×8-Feld. Eine geschickt geschlossene Reihe und Spalte zählt doppelt. Dein Ziel sind zehn Linien. |

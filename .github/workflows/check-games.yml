@@ -1,0 +1,32 @@
+name: Spielbucht Spieltests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  games:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build, encoding and all simulation checks
+        run: |
+          python3 assemble.py
+          python3 pwa.py
+          python3 tools/check_pages.py
+          python3 tests/integration/test_encoding.py
+          for test in tests/simulation/*.cjs; do node "$test" || exit; done
+      - name: Set up browser checks
+        run: python3 -m pip install playwright
+      - name: Phone-sized controls, difficulty and offline collection
+        run: |
+          export CHROMIUM="$(command -v google-chrome || command -v chromium || true)"
+          if [ -z "$CHROMIUM" ]; then python3 -m playwright install --with-deps chromium; fi
+          python3 tests/browser/test_orbit.py
+          python3 tests/browser/test_pearls.py
+          python3 tests/browser/test_pearl_run.py
+          python3 tests/integration/test_collection.py

@@ -59,7 +59,7 @@ function run(level,wait,plan){
     if(a[i].color!==c)continue
     const pair=a[i+1]?.color===c
     const join=pair&&a[i-1]&&a[i-1].color===a[i+2]?.color
-    const score=plan?(join?2:pair?1:0):0
+    const score=plan==='pair'?(pair?1:0):plan?(join?2:pair?1:0):0
     if(score>highest){highest=score;target=a[i]}
    }
    const p=R.point(state,target.d)
@@ -80,7 +80,23 @@ for(let level=0;level<R.levels.length;level++){
  if(level>=3)assert(tactical>easy)
  if(level>=4)assert(easy<=2)
  const old=R.create(level)
+ delete old.surge
  delete old.tide
  R.step(old)
  assert.equal(old.chain[0].d,[8,10,11,13,14,16][level]/60)
+ const tide=R.create(level)
+ delete tide.surge
+ R.step(tide)
+ assert.equal(tide.chain[0].d,[8,16,21,23,24,25][level]/60)
 }
+
+// New rounds scale up steadily. Earlier paused rounds retain the prior pace.
+const tiers=R.levels.map(m=>[m.colors,m.total,m.speed,m.opening]);
+assert.deepEqual(tiers,[[3,26,8,11],[4,48,20,14],[4,60,26,18],[4,74,28,21],[5,76,30,18],[5,92,33,14]])
+for(let i=0;i<tiers.length;i++){
+ const s=R.create(i),m=R.levels[i]
+ assert.equal(s.surge,true);assert.equal(s.chain.length+s.supply.length,m.total)
+ R.step(s);assert.equal(s.chain[0].d,m.speed/60)
+ if(i){assert(m.speed>R.levels[i-1].speed);assert(m.total>R.levels[i-1].total)}
+}
+assert(!run(5,55,false));assert(run(5,55,'pair'))

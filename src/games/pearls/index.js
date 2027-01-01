@@ -33,10 +33,10 @@
   s=null
   root.classList.remove('pearlGame')
   root.innerHTML='<button onclick="home()">‹ Spielbucht</button><h1>Perlenstrom</h1><strong>MURMELKETTE</strong>'+
-   '<p>Ziele auf die Kette und lass los. Ab drei gleichen Perlen platzt die Gruppe. Schließe Lücken für Kettenreaktionen. Halte den roten Strudel frei!</p>'+
+   '<p>Ziele auf die Kette und lass los. Ab drei gleichen Perlen platzt die Gruppe. Schließe Lücken für Kettenreaktionen. Ab der zweiten Bahn wachsen Tempo und Perlenvorrat. Halte den roten Strudel frei!</p>'+
    (error?'<p>Speichern fehlgeschlagen</p>':'')+
    (saved?'<button class="hot" id="pearlResume" onclick="active.resume()">Fortsetzen · '+R.levels[saved.level].name+'</button>':'')+
-   R.levels.map((m,i)=>'<button class="entry" '+(i>done?'disabled':'')+' onclick="active.start('+i+')"><div>'+(i<done?'✓':i+1)+'</div><span>'+m.name+'<br><small>'+m.total+' Perlen · '+m.colors+' Farben · '+['Einstieg','Leicht','Mittel','Knifflig','Schwer','Experte'][i]+'</small></span>›</button>').join('')
+   R.levels.map((m,i)=>'<button class="entry" '+(i>done?'disabled':'')+' onclick="active.start('+i+')"><div>'+(i<done?'✓':i+1)+'</div><span>'+m.name+'<br><small>'+m.total+' Perlen · '+m.colors+' Farben · '+['Einstieg','Übung','Mittel','Knifflig','Schwer','Experte'][i]+'</small></span>›</button>').join('')
   window.scrollTo(0,0)
  }
  function circle(g,x,y,r,color){

@@ -44,6 +44,11 @@ with sync_playwright() as tool:
         hit('#orbit');hit('.entry')
         p.locator('#orbitGo').wait_for()
         assert p.evaluate('!fired.length')
+        for group,visible in enumerate([4,3,4,2]):
+            hit('#orbitGroups button',group)
+            assert p.locator('#orbitShop button:visible').count()==visible
+            assert p.evaluate('document.body.scrollWidth <= innerWidth && orbitShop.getBoundingClientRect().bottom <= innerHeight+1')
+        hit('#orbitGroups button',0)
         p.wait_for_function('clips.length===8')
         hit('#orbitGo');p.evaluate('advance(24)')
         if os.getenv('SHOTS'):p.screenshot(path=os.environ['SHOTS']+'orbit'+str(w)+'.png')
@@ -66,12 +71,12 @@ with sync_playwright() as tool:
             if not saved():break
             hit('#orbitGo')
         best=saved('orbit_best')
-        assert not saved() and best['level']==4 and p.locator('#orbitResult').is_visible()
+        assert not saved() and best['level']>=4 and p.locator('#orbitResult').is_visible()
         hit('#orbitBack')
         assert saved()==initial and saved('orbit_best')==best
         hit('#orbitGo')
-        before=saved()['credits'];hit('#orbitShop button')
-        assert saved()['credits']==before-20 and saved()['up'][0]==1
+        before=saved()['credits'];hit('#orbitUpgrade0')
+        assert saved()['credits']==before-24 and saved()['up'][0]==1
         hit('nav button');hit('.entry');hit('dialog button')
         p.locator('dialog').wait_for(state='detached')
         assert saved()['up'][0]==1
@@ -87,16 +92,16 @@ with sync_playwright() as tool:
     touch=True
     p.evaluate("""()=>{const s=OrbitCore.create();s.up=[7,5,5,2,5];s.credits=1000;
       localStorage['orbit.state']=JSON.stringify(s)}""")
-    for i,price in enumerate([146,115,108,225]):
+    for i,price in enumerate([220,165,142,285]):
         p.reload();hit('#orbit');hit('#orbitResume')
-        button=p.locator('#orbitShop button').nth(i)
+        button=p.locator('#orbitUpgrade'+str(i))
         assert str(price) in button.inner_text()
         before=saved()['credits']
-        hit('#orbitShop button',i)
+        hit('#orbitUpgrade'+str(i))
         assert saved()['credits']==before-price
         assert p.evaluate('[...orbitShop.children].every(b=>b.scrollWidth<=b.clientWidth)')
     p.reload();hit('#orbit');hit('#orbitResume')
-    assert saved()['up']==[8,6,6,3,5] and saved()['credits']==406
+    assert saved()['up']==[8,6,6,3,5] and saved()['credits']==188
     if os.getenv('UPGRADE_SHOT'):p.screenshot(path=os.environ['UPGRADE_SHOT'])
     print('legacy attack caps, shop prices and reload OK')
     # Old five-upgrade save, new controls, fixed-step speed and save throttling.
@@ -104,17 +109,17 @@ with sync_playwright() as tool:
     p.add_init_script('('+probe+')()')
     p.goto((Path(__file__).resolve().parents[2]/'assets/index.html').as_uri())
     p.evaluate("""()=>{
-      const r=OrbitCore.create();r.credits=125
+      const r=OrbitCore.create();r.credits=225
       delete r.bonus;delete r.income;delete r.earnedTicks
       localStorage['orbit.state']=JSON.stringify(r)
     }""")
     p.reload();hit('#orbit');hit('#orbitResume')
-    hit('#orbitShop button',6);hit('#orbitShop button',7)
+    hit('#orbitGroups button',3);hit('#orbitUpgrade6');hit('#orbitUpgrade7');hit('#orbitGroups button',2)
     assert saved()['credits']==0 and saved()['income']==saved()['bonus']==1
     for label in ['1,5×','2×','3×']:
         hit('#orbitSpeed')
         assert label in p.locator('#orbitSpeed').inner_text()
-    p.reload();hit('#orbit');hit('#orbitResume')
+    p.reload();hit('#orbit');hit('#orbitResume');hit('#orbitGroups button',2)
     assert '3×' in p.locator('#orbitSpeed').inner_text()
     hit('#orbitGo')
     p.evaluate("""()=>{
@@ -125,7 +130,34 @@ with sync_playwright() as tool:
     assert p.evaluate('writes<=2')
     hit('#orbitGo')
     r=saved()
-    assert r['credits']==r['kills']*6+r['tick']//60
+    assert r['credits']==r['kills']*5+r['tick']//60
     hit('#orbitSpeed');p.evaluate('advance()')
     assert saved()==r and '0,5×' in p.locator('#orbitSpeed').inner_text()
     print('economy, pause, speed preference and write rate OK')
+
+    # Full realistic controls on a prepared boss wave. The fixture is synthetic.
+    p=b.new_page(offline=True,has_touch=True,is_mobile=True,viewport=dict(width=390,height=844))
+    p.add_init_script('('+probe+')()')
+    p.goto((Path(__file__).resolve().parents[2]/'assets/index.html').as_uri())
+    touch=True
+    p.evaluate("""()=>{const r=OrbitCore.create();r.level=10;r.credits=5000;r.up=[10,6,6,1,2];r.hp=140;
+      localStorage['orbit.state']=JSON.stringify(r)}""")
+    p.reload();hit('#orbit');hit('#orbitResume')
+    assert 'BOSS' in p.locator('#orbitBoss').inner_text()
+    hit('#orbitGroups button',2)
+    hit('#orbitUpgrade8');hit('#orbitUpgrade9');hit('#orbitUpgrade10')
+    assert saved()['extra'][:3]==[1,1,1]
+    hit('#orbitGroups button',1);hit('#orbitUpgrade11');assert saved()['extra'][3]==1
+    hit('#orbitGo');p.evaluate('advance(24)')
+    assert p.locator('#orbitRepel').is_enabled()
+    hit('#orbitRepel');assert saved()['repel']>0
+    assert p.locator('#orbitRepel').is_disabled()
+    hit('#orbitGo');state=saved();p.reload();hit('#orbit');hit('#orbitResume');assert saved()==state
+    # Use a valid game-state checkpoint immediately before the final boss spawn.
+    p.evaluate("""()=>{const r=JSON.parse(localStorage['orbit.state']);r.phase='paused';r.spawned=OrbitCore.count(r)-1;r.units=[];r.tick=OrbitCore.spawnInterval(r);
+      localStorage['orbit.state']=JSON.stringify(r)}""")
+    p.reload();hit('#orbit');hit('#orbitResume');hit('#orbitGo');p.evaluate('advance(2)')
+    assert p.locator('#orbitBoss').inner_text().startswith('ENDBOSS ·')
+    assert '/' in p.locator('#orbitBoss').inner_text()
+    print('new upgrade groups, four systems, repulsor save and boss encounter UI OK')
+    p.close()

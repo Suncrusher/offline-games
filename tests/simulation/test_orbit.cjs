@@ -1,108 +1,91 @@
 const assert=require('node:assert/strict')
 const O=Function(require('fs').readFileSync(__dirname+'/../../src/games/orbit/core.js','utf8')+';return OrbitCore')()
 const copy=o=>JSON.parse(JSON.stringify(o))
-function wave(s){
- const mirror=copy(s)
- while(s.phase==='running'){
-  const prev=s.credits,k=s.kills,out=O.step(s)
+function wave(s,abilities=false){
+ const mirror=copy(s);let bosses=0,repulses=0,satellites=0
+ while(s.phase==='running'&&s.tick<50000){
+  if(abilities){
+   const boss=s.units.find(u=>u.kind===4)
+   if(!s.nova&&((boss&&boss.d<145000)||s.units.length>=4||s.units.some(u=>u.d<55000))){assert.deepEqual(O.pulse(s),O.pulse(mirror))}
+   if(s.units.some(u=>u.d<60000)){const out=O.repulse(s);assert.deepEqual(out,O.repulse(mirror));repulses+=out.length}
+  }
+  const prev=s.credits,k=s.kills,earned=s.earnedTicks||0,out=O.step(s)
   assert.deepEqual(out,O.step(mirror))
   const rewards=out.filter(e=>e.type==='break')
-  assert.equal(s.credits-prev,rewards.reduce((sum,e)=>sum+e.value,0));assert.equal(s.kills-k,rewards.length)
+  assert.equal(s.credits-prev,rewards.reduce((sum,e)=>sum+e.value,0)+(earned+(s.income||0)>=60?1:0))
+  assert.equal(s.kills-k,rewards.length)
+  bosses+=out.filter(e=>e.type==='boss').length;satellites+=out.filter(e=>e.type==='satellite').length
  }
- assert.deepEqual(s,mirror)
+ assert.notEqual(s.phase,'running','wave terminates');assert.deepEqual(s,mirror)
+ return {bosses,repulses,satellites}
 }
-for(const spend of [false,true]){
- const s=O.create(),snapshots=[]
- let best
+function run(order,abilities){
+ const s=O.create(),snapshots=[];let best,repulses=0,satellites=0,bosses=0
  while(s.phase==='dock'&&s.level<=65){
-  if(spend){
-   for(const i of [0,1,2,3,4,5])O.buy(s,i)
-  }
-  assert(O.enter(s));assert(!O.enter(s));snapshots.push(copy(s))
-  best=O.record(s,best);wave(s)
+  for(const i of order)O.buy(s,i)
+  assert(O.enter(s));assert(!O.enter(s));snapshots.push(copy(s));best=O.record(s,best)
+  const level=s.level,out=wave(s,abilities)
+  if(s.phase==='dock')assert.equal(out.bosses,level%10===0?1:0)
+  repulses+=out.repulses;satellites+=out.satellites;bosses+=out.bosses
  }
- console.log('upgrades',spend,'best',best.level,'hp',s.hp,'credits',s.credits)
  assert.equal(s.phase,'lost')
- if(spend){
-  assert(best.level>=6)
-  const back=O.restore(best),from=snapshots[O.midpoint(best)-1]
-  assert.deepEqual(back,from)
-  const orig=copy(best)
-  wave(back);wave(from);assert.deepEqual(back,from);assert.deepEqual(best,orig)
-  const fresh=O.create();O.enter(fresh);assert.equal(O.record(fresh,best),best)
- }
+ return {s,best,snapshots,repulses,satellites,bosses}
 }
-const a=O.create();assert(!O.buy(a,0));assert(!O.restore(null))
-a.credits=600
-for(let i=0;i<5;i++){const before=a.credits,cost=O.cost(a,i);assert(O.buy(a,i));assert.equal(a.credits,before-cost)}
-assert(!O.buy(a,5));a.hp-=19;assert(O.buy(a,5));assert.equal(a.hp,O.capacity(a))
-O.enter(a);O.step(a);a.phase='paused'
-const paused=copy(a);assert(!O.buy(a,0));O.pulse(a);O.step(a);assert.deepEqual(a,paused)
-a.phase='running';assert(O.pulse(a).length>1);assert.equal(a.kills,1);assert(!O.pulse(a).length)
-console.log('replay, rewards, midpoint, upgrades, pause, pulse OK')
-
-// Exact budgets, rejected repeat buys and finite rate/range at the new limits.
-const shop=O.create()
-for(let i=0;i<5;i++){
+const unskilled=run([],false),simple=run([0,1,2,3,4,5],false),special=run([8,9,1,0,2,3,10,11,4,5,6,7],true)
+assert(unskilled.best.level>=3&&unskilled.best.level<10)
+assert(simple.best.level<=20,'automatic fire alone should face a real challenge')
+assert(special.best.level>=31&&special.best.level>simple.best.level,'careful new systems can defeat at least 3 bosses')
+assert(special.repulses>0&&special.satellites>0&&special.bosses>=3)
+const restored=O.restore(special.best),from=special.snapshots[O.midpoint(special.best)-1],orig=copy(special.best)
+assert.deepEqual(restored,from);wave(restored,true);wave(from,true);assert.deepEqual(restored,from);assert.deepEqual(special.best,orig)
+const fresh=O.create();O.enter(fresh);assert.equal(O.record(fresh,special.best),special.best)
+console.log('no upgrades',unskilled.best.level,'attack only',simple.best.level,'systems+abilities',special.best.level,'bosses',special.bosses,'repulses',special.repulses)
+// Exact budgets, caps and previewable effects.
+const shop=O.create();assert(!O.buy(shop,0));assert(!O.restore(null))
+for(const i of [0,1,2,3,4,6,7,8,9,10,11]){
  let previous=0
- while(shop.up[i]<O.caps[i]){
-  const price=O.cost(shop,i)
-  assert(price>previous)
-  previous=price
-  shop.credits=price-1
-  const before=copy(shop)
-  assert(!O.buy(shop,i));assert.deepEqual(shop,before)
-  shop.credits++
-  assert(O.buy(shop,i));assert.equal(shop.credits,0)
+ while(O.rank(shop,i)<O.caps[i]){
+  const price=O.cost(shop,i);assert(price>previous);previous=price;shop.credits=price-1
+  const before=copy(shop);assert(!O.buy(shop,i));assert.deepEqual(shop,before)
+  shop.credits++;assert(O.buy(shop,i));assert.equal(shop.credits,0)
  }
- shop.credits=100000
- assert(!O.buy(shop,i));assert.equal(shop.credits,100000)
+ shop.credits=100000;assert(!O.buy(shop,i));assert.equal(shop.credits,100000)
 }
 assert.deepEqual([O.damage(shop),O.interval(shop),O.radius(shop),shop.up[3]+1],[91,8,180,5])
-const legacy={...O.create(),up:[7,5,5,2,5],credits:1000}
-assert.deepEqual([O.damage(legacy),O.interval(legacy),O.radius(legacy)],[45,12,165])
-for(let i=0;i<4;i++)assert(O.buy(legacy,i))
-assert.deepEqual(legacy.up,[8,6,6,3,5])
-shop.level=150
-O.enter(shop);wave(shop);assert.equal(shop.phase,'lost')
-assert(Number.isSafeInteger(shop.credits))
-
-// Version 3.0.2 snapshots end at kills. No extra income for legacy ticks.
+shop.hp-=19;const price=O.cost(shop,5);assert(O.buy(shop,5));assert.equal(shop.hp,O.capacity(shop));assert.equal(shop.credits,100000-price);assert(!O.buy(shop,5))
+assert.equal(O.novaCooldown(shop),360);assert(O.novaDamage(shop)>O.damage(shop)*2);assert.equal(O.armour(shop),18)
+// Legacy in-flight waves preserve original stats and spawn timing, then migrate at dock.
+const legacy=O.create();delete legacy.rules;delete legacy.extra;legacy.credits=1000
+assert(!O.buy(legacy,8));assert.equal(O.cost(legacy,0),20);assert(O.enter(legacy,true))
+O.step(legacy);assert.equal(legacy.units[0].hp,8);assert.equal(legacy.units[0].v,437);assert.equal(legacy.units[0].d,181000-437)
+assert(!O.modern(legacy));assert.equal(O.spawnInterval(legacy),52)
+wave(legacy);assert.equal(legacy.phase,'dock');assert(O.modern(legacy));assert.deepEqual(legacy.extra,[0,0,0,0]);assert.equal(legacy.level,2)
 const oldStart=[125,100,0,0,0,0,0,371,0]
 const eco=O.restore({level:4,starts:[oldStart,oldStart,oldStart,oldStart]})
-assert.deepEqual([eco.bonus,eco.income,eco.earnedTicks],[0,0,0])
-assert(O.buy(eco,6)&&O.buy(eco,7));assert.equal(eco.credits,0)
-assert(!O.buy(eco,7))
+assert(!O.modern(eco));assert.deepEqual([eco.bonus,eco.income,eco.earnedTicks],[0,0,0]);assert(O.buy(eco,6)&&O.buy(eco,7));assert.equal(eco.credits,0)
 for(let n=0;n<59;n++)O.step(eco)
-assert.equal(eco.credits,0)
-eco.phase='paused';O.step(eco);assert.equal(eco.earnedTicks,59)
+assert.equal(eco.credits,0);eco.phase='paused';const paused=copy(eco);O.step(eco);O.pulse(eco);O.repulse(eco);assert(!O.buy(eco,0));assert.deepEqual(eco,paused)
 eco.phase='running';O.step(eco);assert.equal(eco.credits,1)
-const rewards=O.pulse(eco).filter(e=>e.type==='break')
-assert.equal(rewards.length,2);assert.equal(eco.credits,13)
-assert(!O.pulse(eco).length)
-const restored=copy(eco)
-while(eco.phase==='running'){O.step(eco);O.step(restored)}
-assert.deepEqual(eco,restored)
-O.enter(eco)
-assert.deepEqual(O.restore({level:6,starts:eco.ends}),eco)
-for(const i of [6,7]){
- eco.credits=10000
- while(O.rank(eco,i)<O.caps[i]){
-  const budget=eco.credits,price=O.cost(eco,i)
-  assert(O.buy(eco,i));assert.equal(eco.credits,budget-price)
- }
- assert(!O.buy(eco,i))
+const rewards=O.pulse(eco).filter(e=>e.type==='break');assert.equal(rewards.length,2);assert.equal(eco.credits,13);assert(!O.pulse(eco).length)
+wave(eco);assert(O.modern(eco));assert.deepEqual(eco.extra,[0,0,0,0]);O.enter(eco);assert.deepEqual(O.restore({level:6,starts:eco.ends}),eco)
+// Special systems: deterministic independent satellite shot; repulsor pushes, not destroys.
+const abilities=O.create();abilities.credits=10000;for(const i of [8,9,10,11])assert(O.buy(abilities,i));O.enter(abilities)
+abilities.tick=1;abilities.spawned=1;abilities.units=[{kind:0,hp:100,max:100,angle:0,id:1,d:150000,v:250}]
+let events=O.step(abilities);assert(events.some(e=>e.type==='satellite'));assert.equal(abilities.units[0].hp,100-O.satelliteDamage(abilities))
+const before=abilities.units[0].d;assert(O.canRepel(abilities));assert.deepEqual(O.repulse(abilities),[{type:'repulse'}]);assert(abilities.units[0].d>before);assert(!O.repulse(abilities).length)
+const r=abilities.repel;abilities.phase='paused';O.step(abilities);assert.equal(abilities.repel,r);abilities.phase='running'
+const armour=O.create();armour.extra[3]=3;O.enter(armour);armour.spawned=1;armour.tick=1;armour.cool=10;armour.units=[{kind:0,hp:100,max:100,angle:0,id:1,d:25600,v:200}];O.step(armour);assert.equal(armour.hp,96)
+// Bosses are separate end encounters on 10/20/30; the breach is a loss even at full hull.
+for(const level of [9,10,20,30,31]){
+ const s=O.create();s.level=level;O.enter(s);s.spawned=O.count(s)-1;const boss=O.bossLevel(s);s.units=boss?[{kind:0,hp:500,max:500,angle:0,id:1,d:170000,v:1}]:[]
+ const e=O.step(s);if(boss){assert(!e.some(x=>x.type==='boss'),'wait for remaining normal units');s.units=[];s.tick=O.spawnInterval(s);const b=O.step(s);assert(b.some(x=>x.type==='boss'));const u=s.units[0];assert.equal(u.kind,4);assert(u.hp>500);u.hp=Math.floor(u.max/2);const d=u.d;O.step(s);assert.equal(d-u.d,Math.floor(u.v*1.55));u.d=25600;s.cool=10;O.step(s);assert.equal(s.phase,'lost')}
+ else assert(!e.some(x=>x.type==='boss'))
 }
+const normal=O.create();normal.level=10;const old=copy(normal);delete old.rules;delete old.extra;O.enter(normal);O.enter(old,true);O.step(normal);O.step(old);assert(normal.units[0].v<old.units[0].v);assert(O.spawnInterval(normal)>O.spawnInterval(old))
 let reference
 for(const fps of [30,60,90,120])for(const speed of O.speeds){
- const r=O.create();r.bonus=2;r.income=3;O.enter(r)
- let lag=0
- for(let frame=0;frame<6*fps/speed;frame++){
-  lag+=O.elapsed(1000/fps,speed)
-  while(lag>=999.999999){lag-=1000;O.step(r)}
- }
- assert.equal(r.tick,360)
- assert.equal(r.credits,r.kills*7+18)
- reference??=r;assert.deepEqual(r,reference)
+ const r=O.create();r.bonus=2;r.income=3;r.extra=[2,2,1,0];O.enter(r);let lag=0
+ for(let frame=0;frame<6*fps/speed;frame++){lag+=O.elapsed(1000/fps,speed);while(lag>=999.999999){lag-=1000;O.step(r)}}
+ assert.equal(r.tick,360);reference??=r;assert.deepEqual(r,reference)
 }
-console.log('Economy, legacy midpoint and 20 speed/refresh combinations OK')
+console.log('replay, legacy upgrades, boss timings, satellites, repulsor, nova, armour, 20 speed/refresh combinations OK')
