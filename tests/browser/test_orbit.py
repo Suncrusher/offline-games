@@ -148,7 +148,12 @@ with sync_playwright() as tool:
     hit('#orbitUpgrade8');hit('#orbitUpgrade9');hit('#orbitUpgrade10')
     assert saved()['extra'][:3]==[1,1,1]
     hit('#orbitGroups button',1);hit('#orbitUpgrade11');assert saved()['extra'][3]==1
-    hit('#orbitGo');p.evaluate('advance(24)')
+    # Seed an eligible resilient target: purchased weapons can otherwise destroy
+    # every normal object before the control becomes useful.
+    p.evaluate("""()=>{const r=JSON.parse(localStorage['orbit.state']);r.phase='paused';r.spawned=1;r.tick=1;
+      r.cool=100;r.satCool=100;r.repel=0;r.nova=0;r.units=[{kind:2,hp:500,max:500,angle:0,id:1,d:90000,v:100}];
+      localStorage['orbit.state']=JSON.stringify(r)}""")
+    p.reload();hit('#orbit');hit('#orbitResume');hit('#orbitGo');p.evaluate('advance(1)')
     assert p.locator('#orbitRepel').is_enabled()
     hit('#orbitRepel');assert saved()['repel']>0
     assert p.locator('#orbitRepel').is_disabled()
