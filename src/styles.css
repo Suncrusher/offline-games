@@ -348,3 +348,9 @@ body:has(#about[open]){overflow:hidden}
 #orbitBoss.rage{border-color:#ff658a;color:#ffc1cf}#orbitBoss.rage i{background:#ff5684}
 @media(orientation:landscape) and (min-width:680px){#orbitSky{grid-area:1/1/7/2;width:min(100%,95vh)}main.orbitGame{grid-template-columns:1fr minmax(320px,360px)}}
 @media(orientation:landscape) and (max-height:450px){#orbitGroups button{min-height:44px}#orbitShop button{padding:2px;min-height:44px}#orbitShop b,#orbitShop span,#orbitShop em{font-size:12px}}
+/* Aurora: dedicated orbit and repulsor upgrades. */
+#orbitGroups:not([hidden]){grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+#orbitGroups button{font-size:clamp(10px,2.9vw,13px);padding:3px 1px;overflow-wrap:anywhere;line-height:1.12}
+#orbitRepelAuto{background:#48365f;border-color:#9673ad}
+#orbitRepelAuto[aria-pressed=true]{background:#68416f;border-color:#ffb0dd}
+#orbitRepelAuto span{font-weight:bold;font-size:15px}

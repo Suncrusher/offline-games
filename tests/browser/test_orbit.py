@@ -44,7 +44,7 @@ with sync_playwright() as tool:
         hit('#orbit');hit('.entry')
         p.locator('#orbitGo').wait_for()
         assert p.evaluate('!fired.length')
-        for group,visible in enumerate([4,3,4,2]):
+        for group,visible in enumerate([4,3,3,4,2]):
             hit('#orbitGroups button',group)
             assert p.locator('#orbitShop button:visible').count()==visible
             assert p.evaluate('document.body.scrollWidth <= innerWidth && orbitShop.getBoundingClientRect().bottom <= innerHeight+1')
@@ -114,7 +114,7 @@ with sync_playwright() as tool:
       localStorage['orbit.state']=JSON.stringify(r)
     }""")
     p.reload();hit('#orbit');hit('#orbitResume')
-    hit('#orbitGroups button',3);hit('#orbitUpgrade6');hit('#orbitUpgrade7');hit('#orbitGroups button',2)
+    hit('#orbitGroups button',4);hit('#orbitUpgrade6');hit('#orbitUpgrade7');hit('#orbitGroups button',2)
     assert saved()['credits']==0 and saved()['income']==saved()['bonus']==1
     for label in ['1,5×','2×','3×']:
         hit('#orbitSpeed')
@@ -145,24 +145,35 @@ with sync_playwright() as tool:
     p.reload();hit('#orbit');hit('#orbitResume')
     assert 'BOSS' in p.locator('#orbitBoss').inner_text()
     hit('#orbitGroups button',2)
-    hit('#orbitUpgrade8');hit('#orbitUpgrade9');hit('#orbitUpgrade10')
-    assert saved()['extra'][:3]==[1,1,1]
+    assert p.locator('#orbitUpgrade12').is_disabled()
+    hit('#orbitUpgrade8');hit('#orbitUpgrade12')
+    hit('#orbitGroups button',3);assert p.locator('#orbitUpgrade13').is_disabled()
+    hit('#orbitUpgrade9');hit('#orbitUpgrade13');hit('#orbitUpgrade10')
+    assert saved()['extra'][:3]==[1,1,1] and saved()['extra'][4:]==[1,1]
+    assert 'Automatisch' in p.locator('#orbitRepelAuto').inner_text();hit('#orbitRepelAuto');assert not saved()['repelAuto']
     hit('#orbitGroups button',1);hit('#orbitUpgrade11');assert saved()['extra'][3]==1
     # Seed an eligible resilient target: purchased weapons can otherwise destroy
     # every normal object before the control becomes useful.
     p.evaluate("""()=>{const r=JSON.parse(localStorage['orbit.state']);r.phase='paused';r.spawned=1;r.tick=1;
-      r.cool=100;r.satCool=100;r.repel=0;r.nova=0;r.units=[{kind:2,hp:500,max:500,angle:0,id:1,d:90000,v:100}];
+      r.cool=100;r.satAngle=0;r.satLocks=[];r.repWave=null;r.repel=0;r.nova=0;r.units=[{kind:2,hp:500,max:500,angle:0,id:1,d:90000,v:100}];
       localStorage['orbit.state']=JSON.stringify(r)}""")
     p.reload();hit('#orbit');hit('#orbitResume');hit('#orbitGo');p.evaluate('advance(1)')
     assert p.locator('#orbitRepel').is_enabled()
-    hit('#orbitRepel');assert saved()['repel']>0
+    hit('#orbitRepel');assert saved()['repel']>0 and saved()['repWave']['r']==26000
     assert p.locator('#orbitRepel').is_disabled()
-    hit('#orbitGo');state=saved();p.reload();hit('#orbit');hit('#orbitResume');assert saved()==state
+    p.evaluate('advance(2)');hit('#orbitGo');state=saved()
+    assert state['repWave']['r']>26000 and state['repWave']['hit']==[1]
+    p.reload();hit('#orbit');hit('#orbitResume');assert saved()==state
+    # A satellite must physically collide, not fire from the centre.
+    p.evaluate("""()=>{const r=JSON.parse(localStorage['orbit.state']);r.phase='paused';r.spawned=1;r.tick=1;r.cool=100;
+      r.satAngle=0;r.satLocks=[];r.repWave=null;r.repel=0;r.nova=0;r.units=[{kind:0,hp:500,max:500,angle:OrbitCore.satelliteSpeed(r),id:1,d:OrbitCore.orbitRadius+100,v:100}];
+      localStorage['orbit.state']=JSON.stringify(r)}""")
+    p.reload();hit('#orbit');hit('#orbitResume');before=saved()['kills'];hit('#orbitGo');p.evaluate('advance(1)');hit('#orbitGo');assert saved()['kills']==before+1 and not saved()['units']
     # Use a valid game-state checkpoint immediately before the final boss spawn.
-    p.evaluate("""()=>{const r=JSON.parse(localStorage['orbit.state']);r.phase='paused';r.spawned=OrbitCore.count(r)-1;r.units=[];r.tick=OrbitCore.spawnInterval(r);
+    p.evaluate("""()=>{const r=JSON.parse(localStorage['orbit.state']);r.phase='paused';r.spawned=OrbitCore.count(r)-1;r.units=[];r.repWave=null;r.tick=OrbitCore.spawnInterval(r);
       localStorage['orbit.state']=JSON.stringify(r)}""")
     p.reload();hit('#orbit');hit('#orbitResume');hit('#orbitGo');p.evaluate('advance(2)')
     assert p.locator('#orbitBoss').inner_text().startswith('ENDBOSS ·')
     assert '/' in p.locator('#orbitBoss').inner_text()
-    print('new upgrade groups, four systems, repulsor save and boss encounter UI OK')
+    print('six-satellite shop, speed & frequency, manual wave, ram collision and boss UI OK')
     p.close()

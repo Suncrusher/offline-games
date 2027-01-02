@@ -44,9 +44,9 @@ const orbitSound=(()=>{
   s.start()
  }
  function events(batch){
-  if(batch.some(e=>e.type==='impact'||e.type==='boss'))play('shield',true)
+  if(batch.some(e=>e.type==='impact'||e.type==='boss'||e.type==='repulse'))play('shield',true)
   else if(batch.some(e=>e.type==='break'))play('rock',true)
-  else if(batch.some(e=>e.type==='beam'||e.type==='satellite'))play(batch.find(e=>e.type==='hit')?.unit.hp<12?'hit':'pulse',true)
+  else if(batch.some(e=>e.type==='beam'||e.type==='satellite'||e.type==='ram'))play(batch.find(e=>e.type==='hit')?.unit.hp<12?'hit':'pulse',true)
  }
  function draw(){
   const b=document.getElementById('orbitAudio')

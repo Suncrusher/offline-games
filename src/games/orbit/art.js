@@ -88,7 +88,7 @@ function orbitArt(canvas){
   if(u.hp<u.max&&u.kind!==4){c.fillStyle='#fff';c.fillRect(x-10,y-15,20*u.hp/u.max,2)}
  }
  function render(s,fx){
-  const t=calm.matches?0:s.tick||0
+  const t=calm.matches?0:s.tick||0,ramming=OrbitCore.ramming(s),satRadius=ramming?OrbitCore.orbitRadius/1000:58
   c.setTransform(2,0,0,2,384,384);c.drawImage(sky,-192,-192,384,384)
   for(let i=0;i<42;i++){
    const a=i*147.7,r=(i*71+t*.19)%254
@@ -98,26 +98,31 @@ function orbitArt(canvas){
   for(const u of s.units)object(u,t)
   const satellites=OrbitCore.rank(s,8)
   if(satellites){
-   c.setLineDash([2,5]);ring(c,58,1,'#91eac566');c.setLineDash([])
+   c.setLineDash([2,5]);ring(c,satRadius,1,'#91eac566');c.setLineDash([])
    for(let i=0;i<satellites;i++){
-    const a=(t*7+i*3600/satellites)*Math.PI/1800,x=Math.cos(a)*58,y=Math.sin(a)*58
-    c.save();c.translate(x,y);c.rotate(a);haze(c,0,0,12,'#50ffd69c');c.fillStyle='#a5fff0';c.fillRect(-5,-3,10,6);c.fillStyle='#4699d5';c.fillRect(-8,-5,4,10);c.fillRect(4,-5,4,10);disk(c,0,0,2,'#fff');c.restore()
+    const a=(ramming?OrbitCore.satelliteAngle(s,i):t*7+i*3600/satellites)*Math.PI/1800,x=Math.cos(a)*satRadius,y=Math.sin(a)*satRadius
+    c.save();c.translate(x,y);c.rotate(a);haze(c,0,0,12,'#50ffd69c');c.fillStyle='#a5fff0';c.fillRect(-5,-3,10,6);c.fillStyle='#4699d5';c.fillRect(-8,-5,4,10);c.fillRect(4,-5,4,10);if(ramming){c.fillStyle=s.satLocks?.[i]?'#ffcd72':'#a5fff0';c.fill(new Path2D('M-7 4L0 10L7 4Z'))}disk(c,0,0,2,'#fff');c.restore()
    }
   }
+  // The actual simulated wave, not a cosmetic pulse. Its complete ring shows
+  // the current collision front even after a save or with reduced motion.
+  if(ramming&&s.repWave){const r=s.repWave.r/1000;ring(c,r,10,'#ee79d644');ring(c,r,4,'#ffc1ec');ring(c,r-4,1.5,'#fff')}
   for(const e of fx){
    const p=(s.tick-e.at)/e.life
    c.save();c.globalAlpha=1-p
    if(e.type==='nova'){
     ring(c,30+210*p,9,'#6efdfd');ring(c,27+188*p,2,'#fff')
    }else if(e.type==='repulse'){
-    ring(c,28+155*p,11,'#ffb0dd');ring(c,22+152*p,3,'#fff')
+    if(!ramming){ring(c,28+155*p,11,'#ffb0dd');ring(c,22+152*p,3,'#fff')}
    }else if(e.type==='boss'){
     const [x,y]=point(e.unit);haze(c,x,y,40,'#ffce6199');ring(c,188,3,'#ffbf6a')
    }else if(e.type==='impact'){
-    ring(c,35+10*p,4,'#ff755e')
+    ring(c,(ramming?25:35)+10*p,4,'#ff755e')
    }else{
     const [x,y]=point(e.unit)
-    if(e.type==='satellite'){
+    if(e.type==='ram'){haze(c,x,y,23,'#9bffe5');if(!calm.matches)for(let i=0;i<6;i++)disk(c,x+Math.cos(i)*20*p,y+Math.sin(i)*20*p,2,'#d0fff4')}
+    else if(e.type==='repelled'){haze(c,x,y,24,'#ffb0dd');c.beginPath();c.arc(x,y,6+8*p,0,tau);c.strokeStyle='#ffb0dd';c.lineWidth=2;c.stroke()}
+    else if(e.type==='satellite'){
      const a=e.angle*Math.PI/1800;c.beginPath();c.moveTo(Math.cos(a)*58,Math.sin(a)*58);c.lineTo(x,y);c.strokeStyle='#7dffd3';c.lineWidth=2.8;c.stroke();c.strokeStyle='#fff';c.lineWidth=.9;c.stroke()
     }else if(e.type==='beam'){
      c.beginPath();c.moveTo(0,0);c.lineTo(x,y)
@@ -130,8 +135,9 @@ function orbitArt(canvas){
    }
    c.restore()
   }
-  c.save();c.rotate(t*.006);c.drawImage(hull,-47,-47,94,94);c.restore()
-  ring(c,41,3,'#15253f');ring(c,41,3,s.hp<30?'#ff725e':'#70ffe2',-Math.PI/2,tau*s.hp/OrbitCore.capacity(s)-Math.PI/2)
+  const half=ramming?34:47,shield=ramming?30:41
+  c.save();c.rotate(t*.006);c.drawImage(hull,-half,-half,half*2,half*2);c.restore()
+  ring(c,shield,3,'#15253f');ring(c,shield,3,s.hp<30?'#ff725e':'#70ffe2',-Math.PI/2,tau*s.hp/OrbitCore.capacity(s)-Math.PI/2)
  }
  return render
 }
