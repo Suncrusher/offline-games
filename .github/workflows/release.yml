@@ -19,8 +19,8 @@ jobs:
       - name: Check locally signed installer and publish release
         env:
           GH_TOKEN: ${{ github.token }}
-          BLOB: 07dc556fe71b41222c2532c680217c85b41508805e32d2365e76fb1a341d16ce
-          SHA256: 08fcc4bf85080c424e6ab47df0a20cebb8106002d50e4630494cfb747c38960f
+          BLOB: 315d1a87985436910b89f7e29a3d7efdbc6008abb6357faeeee3b3241ff6e69a
+          SHA256: 36e3e452ccc4926b60d2428542853ae5de134dba17a16fd4ea51e4197384146b
         shell: bash
         run: |
           set -euo pipefail
@@ -45,6 +45,6 @@ jobs:
           node tests/simulation/test_maze.cjs
           node tests/simulation/test_orbit.cjs
           node tests/simulation/test_frost.cjs
-          gh release create "v$version" "$apk" SHA256SUMS --target "$GITHUB_SHA" --title "Spielbucht $version – Aurora und Perlenstrom" --notes-file "docs/releases/$version.md"
+          gh release create "v$version" "$apk" SHA256SUMS --target "$GITHUB_SHA" --title "Spielbucht $version – Rammsatelliten und Repulsor" --notes-file "docs/releases/$version.md"
           gh release download "v$version" --pattern "$apk" --dir "$RUNNER_TEMP"
           cmp "$apk" "$RUNNER_TEMP/$apk"
